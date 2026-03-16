@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Code Smell — 개발 지식 저장소</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&family=Pretendard:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#1a1814;--ink-2:#3d3a34;--ink-3:#7a7670;--paper:#f5f2ec;--paper-2:#ede9e1;--paper-3:#e3ddd3;--accent-purple:#5c48d3;--accent-teal:#1a8f72;--accent-amber:#c97c1a;--accent-coral:#c94848;--accent-blue:#2666c0;--rule:#c8c2b8;--gap:1px solid var(--rule);}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{background:var(--paper);color:var(--ink);font-family:'Pretendard','Apple SD Gothic Neo',sans-serif;font-weight:400;line-height:1.7;overflow-x:hidden;}
+header{border-bottom:3px solid var(--ink);padding:0 60px;}
+.header-eyebrow{font-family:'DM Mono',monospace;font-size:11px;letter-spacing:.15em;text-transform:uppercase;color:var(--ink-3);padding:16px 0 12px;border-bottom:var(--gap);display:flex;justify-content:space-between;}
+.header-main{padding:36px 0 32px;display:grid;grid-template-columns:1fr 300px;gap:48px;align-items:end;}
+h1{font-family:'DM Serif Display',serif;font-size:clamp(34px,4.5vw,56px);line-height:1.05;letter-spacing:-.02em;}
+h1 em{font-style:italic;color:var(--accent-coral);}
+.header-meta{font-size:13px;color:var(--ink-3);line-height:1.8;border-left:var(--gap);padding-left:24px;}
+.header-meta strong{display:block;font-size:15px;color:var(--ink-2);font-weight:500;margin-bottom:6px;}
+nav{padding:0 60px;border-bottom:3px solid var(--ink);display:flex;flex-wrap:wrap;}
+.back-link{display:inline-flex;align-items:center;gap:6px;color:var(--accent-blue);text-decoration:none;font-family:'DM Mono',monospace;font-size:11px;letter-spacing:.08em;text-transform:uppercase;padding:13px 18px;border-right:var(--gap);border-left:var(--gap);transition:color .2s,background .2s;}
+.back-link:hover{background:var(--paper-2);color:var(--ink);}
+.page{max-width:1100px;margin:0 auto;padding:0 60px;}
+
+/* TOC */
+.toc-section{padding:40px 0 32px;border-bottom:2px solid var(--ink);}
+.toc-label{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.15em;text-transform:uppercase;color:var(--ink-3);margin-bottom:20px;}
+.toc-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:0;}
+.toc-item{padding:10px 14px;border:var(--gap);border-left:none;border-top:none;font-family:'DM Mono',monospace;font-size:11px;}
+.toc-item:nth-child(4n+1){border-left:var(--gap);}
+.toc-item:nth-child(-n+4){border-top:var(--gap);}
+.toc-item a{color:var(--accent-blue);text-decoration:none;letter-spacing:.04em;display:block;transition:color .15s;}
+.toc-item a:hover{color:var(--ink);}
+.toc-item .num{color:var(--ink-3);margin-right:4px;}
+
+/* SMELL ITEMS */
+.smell-item{padding:32px 0;border-bottom:var(--gap);}
+.smell-item:last-child{padding-bottom:48px;}
+.smell-header{display:flex;align-items:baseline;gap:14px;margin-bottom:14px;}
+.smell-num{font-family:'DM Serif Display',serif;font-size:40px;line-height:1;color:var(--paper-3);flex-shrink:0;letter-spacing:-.03em;}
+.smell-title{font-family:'DM Serif Display',serif;font-size:24px;letter-spacing:-.01em;}
+.smell-en{font-style:italic;color:var(--ink-3);}
+.smell-item p{font-size:14px;color:var(--ink-2);line-height:1.8;margin-bottom:12px;}
+.smell-item p strong{color:var(--accent-teal);font-weight:600;}
+pre{background:var(--paper-3);border:var(--gap);border-radius:4px;padding:14px 18px;overflow-x:auto;margin:12px 0;}
+code{font-family:'DM Mono','Consolas',monospace;font-size:12.5px;line-height:1.65;color:var(--ink-2);}
+.bad{color:var(--accent-coral);font-weight:600;}
+.good{color:var(--accent-teal);font-weight:600;}
+.back-to-toc{display:inline-block;font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);text-decoration:none;padding:6px 12px;border:var(--gap);border-radius:2px;margin-top:8px;transition:color .2s,background .2s;}
+.back-to-toc:hover{color:var(--ink);background:var(--paper-2);}
+footer{border-top:3px solid var(--ink);padding:22px 60px;display:flex;justify-content:space-between;align-items:center;font-family:'DM Mono',monospace;font-size:11px;color:var(--ink-3);letter-spacing:.08em;}
+@media(max-width:900px){.page{padding:0 20px;}header{padding:0 20px;}nav{padding:0 20px;}footer{padding:18px 20px;flex-direction:column;gap:6px;}.header-main{grid-template-columns:1fr;}.header-meta{border-left:none;border-top:var(--gap);padding-left:0;padding-top:16px;}.toc-grid{grid-template-columns:repeat(2,1fr);}.toc-item:nth-child(2n+1){border-left:var(--gap);}.toc-item{border-top:var(--gap);}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-eyebrow">
+    <span>Code Smell Catalog · 23 Patterns by Martin Fowler</span>
+    <span>개발 지식 저장소</span>
+  </div>
+  <div class="header-main page" style="padding-left:0;padding-right:0;">
+    <h1>👃 코드<br><em>악취</em><br>카탈로그</h1>
+    <div class="header-meta">
+      <strong>Code Smell — 23 Patterns</strong>
+      당장 에러를 발생시키지는 않지만, 시스템이 커질수록 유지보수를 어렵게 만드는 잠재적 문제의 징후. 마틴 파울러의 23가지 악취와 해결 방법을 정리합니다.
+    </div>
+  </div>
+</header>
+
+<nav>
+  <a href="index.html" class="back-link">← 메인으로</a>
+</nav>
+
+<div class="page">
+
+  <!-- TOC -->
+  <div class="toc-section" id="toc-top">
+    <div class="toc-label">목차 — 클릭하여 이동</div>
+    <div class="toc-grid">
+      <div class="toc-item"><a href="#smell-1"><span class="num">01</span>Mysterious Name</a></div>
+      <div class="toc-item"><a href="#smell-2"><span class="num">02</span>Duplicated Code</a></div>
+      <div class="toc-item"><a href="#smell-3"><span class="num">03</span>Long Function</a></div>
+      <div class="toc-item"><a href="#smell-4"><span class="num">04</span>Long Parameter List</a></div>
+      <div class="toc-item"><a href="#smell-5"><span class="num">05</span>Global Data</a></div>
+      <div class="toc-item"><a href="#smell-6"><span class="num">06</span>Mutable Data</a></div>
+      <div class="toc-item"><a href="#smell-7"><span class="num">07</span>Divergent Change</a></div>
+      <div class="toc-item"><a href="#smell-8"><span class="num">08</span>Shotgun Surgery</a></div>
+      <div class="toc-item"><a href="#smell-9"><span class="num">09</span>Feature Envy</a></div>
+      <div class="toc-item"><a href="#smell-10"><span class="num">10</span>Data Clumps</a></div>
+      <div class="toc-item"><a href="#smell-11"><span class="num">11</span>Primitive Obsession</a></div>
+      <div class="toc-item"><a href="#smell-12"><span class="num">12</span>Repeated Switches</a></div>
+      <div class="toc-item"><a href="#smell-13"><span class="num">13</span>Loops</a></div>
+      <div class="toc-item"><a href="#smell-14"><span class="num">14</span>Lazy Element</a></div>
+      <div class="toc-item"><a href="#smell-15"><span class="num">15</span>Speculative Generality</a></div>
+      <div class="toc-item"><a href="#smell-16"><span class="num">16</span>Temporary Field</a></div>
+      <div class="toc-item"><a href="#smell-17"><span class="num">17</span>Message Chains</a></div>
+      <div class="toc-item"><a href="#smell-18"><span class="num">18</span>Middle Man</a></div>
+      <div class="toc-item"><a href="#smell-19"><span class="num">19</span>Insider Trading</a></div>
+      <div class="toc-item"><a href="#smell-20"><span class="num">20</span>Large Class</a></div>
+      <div class="toc-item"><a href="#smell-21"><span class="num">21</span>Data Class</a></div>
+      <div class="toc-item"><a href="#smell-22"><span class="num">22</span>Alt Classes Diff Interfaces</a></div>
+      <div class="toc-item"><a href="#smell-23"><span class="num">23</span>Refused Bequest</a></div>
+    </div>
+  </div>
+
+  <!-- SMELL ITEMS -->
+  <div class="smell-item" id="smell-1">
+    <div class="smell-header"><div class="smell-num">01</div><div class="smell-title">기이한 이름 <span class="smell-en">Mysterious Name</span></div></div>
+    <p>변수, 함수, 클래스의 이름만 보고는 무슨 역할을 하는지 알 수 없는 경우입니다.<br><strong>해결:</strong> 의도가 드러나게 이름을 변경합니다.</p>
+<pre><code><span class="bad"># Bad</span>
+def calc(d):
+    return d * 0.1
+
+<span class="good"># Good</span>
+def calculate_discount(price):
+    return price * 0.1
+</code></pre>
+    <a href="#toc-top" class="back-to-toc">↑ 목차로</a>
+  </div>
+
+  <div class="smell-item" id="smell-2">
+    <div class="smell-header"><div class="smell-num">02</div><div class="smell-title">중복 코드 <span class="smell-en">Duplicated Code</span></div></div>
+    <p>동일하거나 아주 유사한 코드가 여러 곳에 반복되는 경우입니다.<br><strong>해결:</strong> 함수나 클래스로 추출하여 재사용합니다.</p>
+<pre><code><span class="bad"># Bad</span>
+print("데이터베이스 연결 중...")
+# 로직 A
+print("데이터베이스 연결 해제 중...")
+
+print("데이터베이스 연결 중...")
+# 로직 B
+print("데이터베이스 연결 해제 중...")
+
+<span class="good"># Good</span>
+def with_db_connection(logic_func):
+    print("데이터베이스 연결 중...")
+    logic_func()
+    print("데이터베이스 연결 해제 중...")
+</code></pre>
+    <a href="#toc-top" class="back-to-toc">↑ 목차로</a>
+  </div>
+
+  <div class="smell-item" id="smell-3">
+    <div class="smell-header"><div class="smell-num">03</div><div class="smell-title">긴 함수 <span class="smell-en">Long Function</span></div></div>
+    <p>함수가 너무 길어 읽고 이해하기 어려운 경우입니다.<br><strong>해결:</strong> 의미 있는 작업 단위로 잘게 쪼갭니다 (함수 추출).</p>
+<pre><code><span class="bad"># Bad</span>
+def process_agent_data():
+    # 1. 데이터 파싱 (20줄)
+    # 2. 유효성 검사 (30줄)
+    # 3. DB 저장 (20줄)
+    pass
+
+<span class="good"># Good</span>
+def process_agent_data():
+    data = parse_data()
+    if validate(data):
+        save_to_db(data)
+</code></pre>
+    <a href="#toc-top" class="back-to-toc">↑ 목차로</a>
+  </div>
+
+  <div class="smell-item" id="smell-4">
+    <div class="smell-header"><div class="smell-num">04</div><div class="smell-title">긴 매개변수 목록 <span class="smell-en">Long Parameter List</span></div></div>
+    <p>함수의 파라미터가 너무 많으면 사용하기 어렵습니다.<br><strong>해결:</strong> 매개변수들을 객체나 데이터 클래스로 묶어서 전달합니다.</p>
+<pre><code><span class="bad"># Bad</span>
+def create_agent(id, x, y, status, role, timeout): pass
+
+<span class="good"># Good</span>
+from dataclasses import dataclass
+
+@dataclass
+class AgentConfig:
+    id: str; x: int; y: int; role: str
+
+def create_agent(config: AgentConfig): pass
+</code></pre>
+    <a href="#toc-top" class="back-to-toc">↑ 목차로</a>
+  </div>
+
+  <div class="smell-item" id="smell-5">
+    <div class="smell-header"><div class="smell-num">05</div><div class="smell-title">전역 데이터 <span class="smell-en">Global Data</span></div></div>
+    <p>어디서든 접근하고 변경할 수 있는 전역 변수는 상태 추적을 극도로 어렵게 만듭니다.<br><strong>해결:</strong> 클래스 내부에 캡슐화하거나 매개변수로 전달합니다.</p>
+<pre><code><span class="bad"># Bad</span>
+AGENT_COUNT = 0  # 누구나 수정 가능
+
+def add_agent():
+    global AGENT_COUNT
+    AGENT_COUNT += 1
+
+<span class="good"># Good</span>
+class AgentManager:
+    def __init__(self):
+        self._agent_count = 0  # 캡슐화됨
+
+    def add_agent(self):
+        self._agent_count += 1
+</code></pre>
+    <a href="#toc-top" class="back-to-toc">↑ 목차로</a>
+  </div>
+
+  <div class="smell-item" id="smell-6">
+    <div class="smell-header"><div class="smell-num">06</div><div class="smell-title">가변 데이터 <span class="smell-en">Mutable Data</span></div></div>
+    <p>데이터가 예상치 못한 곳에서 몰래 수정되어 버그를 유발합니다.<br><strong>해결:</strong> 원본을 수정하는 대신, 새로운 복사본을 만들어 반환합니다.</p>
+<pre><code><span class="bad"># Bad</span>
+def add_status(data_list):
+    data_list.append("READY")  # 원본 리스트를 몰래 수정함
+
+<span class="good"># Good</span>
+def add_status(data_list):
+    return data_list + ["READY"]  # 새로운 리스트 반환
+</code></pre>
+    <a href="#toc-top" class="back-to-toc">↑ 목차로</a>
+  </div>
+
+  <div class="smell-item" id="smell-7">
+    <div class="smell-header"><div class="smell-num">07</div><div class="smell-title">뒤엉킨 변경 <span class="smell-en">Divergent Change</span></div></div>
+    <p>하나의 클래스가 여러 가지 이유(DB 변경, UI 변경 등)로 수정되어야 하는 경우입니다 (SRP 위반).<br><strong>해결:</strong> 책임에 따라 클래스를 분리합니다.</p>
+<pre><code><span class="bad"># Bad</span>
+class Equipment:
+    def calculate_efficiency(self): pass  # 로직 변경 시 수정
+    def save_to_database(self): pass      # DB 변경 시 수정
+
+<span class="good"># Good</span>
+class EquipmentAnalyzer:
+    def calculate_efficiency(self): pass
+
+class EquipmentRepository:
+    def save(self, equipment_data): pass
+</code></pre>
+    <a href="#toc-top" class="back-to-toc">↑ 목차로</a>
+  </div>
+
+  <div class="smell-item" id="smell-8">
+    <div class="smell-header"><div class="smell-num">08</div><div class="smell-title">산탄총 수술 <span class="smell-en">Shotgun Surgery</span></div></div>
+    <p>기능 하나를 추가/수정할 때 여러 클래스를 조금씩 다 고쳐야 하는 경우입니다.<br><strong>해결:</strong> 분산된 로직을 하나의 클래스나 모듈로 모아줍니다.</p>
+<pre><code><span class="bad"># Bad: '로깅 포맷'을 바꾸려면 3개 클래스를 모두 열어서 수정해야 함</span>
+class DbLogger: def log(self): print("[DB] " + msg)
+class FileLogger: def log(self): print("[FILE] " + msg)
+class CloudLogger: def log(self): print("[CLOUD] " + msg)
+
+<span class="good"># Good: 포맷팅 로직을 한 곳으로 모음</span>
+class LogFormatter:
+    def format(self, target, msg): return f"[{target}] {msg}"
+</code></pre>
+    <a href="#toc-top" class="back-to-toc">↑ 목차로</a>
+  </div>
+
+  <div class="smell-item" id="smell-9">
+    <div class="smell-header"><div class="smell-num">09</div><div class="smell-title">기능 편애 <span class="smell-en">Feature Envy</span></div></div>
+    <p>어떤 함수가 자신이 속한 클래스보다 다른 클래스의 데이터를 더 많이 조작하는 경우입니다.<br><strong>해결:</strong> 함수를 데이터가 있는 클래스 쪽으로 이동시킵니다.</p>
+<pre><code><span class="bad"># Bad: manager가 agent의 데이터를 꺼내서 직접 계산함</span>
+class AgentManager:
+    def calc_agent_score(self, agent):
+        return agent.tasks_done * agent.efficiency_rate
+
+<span class="good"># Good: agent가 스스로 계산하도록 위임함</span>
+class Agent:
+    def get_score(self):
+        return self.tasks_done * self.efficiency_rate
+</code></pre>
+    <a href="#toc-top" class="back-to-toc">↑ 목차로</a>
+  </div>
+
+  <div class="smell-item" id="smell-10">
+    <div class="smell-header"><div class="smell-num">10</div><div class="smell-title">데이터 무리 <span class="smell-en">Data Clumps</span></div></div>
+    <p>항상 몰려다니는 데이터 뭉치들(예: x와 y, 시작일과 종료일)입니다.<br><strong>해결:</strong> 묶음 객체(클래스)로 만듭니다.</p>
+<pre><code><span class="bad"># Bad</span>
+def move_robot(x, y, z): pass
+def draw_robot(x, y, z): pass
+
+<span class="good"># Good</span>
+class Coordinates:
+    def __init__(self, x, y, z): ...
+
+def move_robot(coords: Coordinates): pass
+</code></pre>
+    <a href="#toc-top" class="back-to-toc">↑ 목차로</a>
+  </div>
+
+  <div class="smell-item" id="smell-11">
+    <div class="smell-header"><div class="smell-num">11</div><div class="smell-title">기본형 집착 <span class="smell-en">Primitive Obsession</span></div></div>
+    <p>의미가 있는 값을 객체로 만들지 않고 단순 문자열이나 숫자로만 처리하는 경우입니다.<br><strong>해결:</strong> 의미와 유효성 검사를 캡슐화하는 값 객체(Value Object)를 만듭니다.</p>
+<pre><code><span class="bad"># Bad</span>
+ip_address = "192.168.1.1"
+
+<span class="good"># Good</span>
+class IPAddress:
+    def __init__(self, ip_str):
+        self._validate(ip_str)  # 생성 시점에 검증 로직 포함
+        self.value = ip_str
+</code></pre>
+    <a href="#toc-top" class="back-to-toc">↑ 목차로</a>
+  </div>
+
+  <div class="smell-item" id="smell-12">
+    <div class="smell-header"><div class="smell-num">12</div><div class="smell-title">반복되는 switch문 <span class="smell-en">Repeated Switches</span></div></div>
+    <p>동일한 조건의 if-elif 문이 여러 함수에 중복해서 등장하는 경우입니다.<br><strong>해결:</strong> 다형성(Polymorphism)을 이용해 클래스별로 동작을 분리합니다.</p>
+<pre><code><span class="bad"># Bad</span>
+def get_speed(type):
+    if type == "PROD": return 100
+    elif type == "MONITOR": return 50
+
+def get_name(type):
+    if type == "PROD": return "생산 에이전트"
+    elif type == "MONITOR": return "감시 에이전트"
+
+<span class="good"># Good: 다형성 활용</span>
+class ProdAgent(Agent):
+    def speed(self): return 100
+    def name(self): return "생산 에이전트"
+</code></pre>
+    <a href="#toc-top" class="back-to-toc">↑ 목차로</a>
+  </div>
+
+  <div class="smell-item" id="smell-13">
+    <div class="smell-header"><div class="smell-num">13</div><div class="smell-title">반복문 <span class="smell-en">Loops</span></div></div>
+    <p>파이썬에서는 절차적인 for 루프보다 컴프리헨션이 코드를 더 간결하고 명확하게 만듭니다.<br><strong>해결:</strong> 리스트 컴프리헨션이나 파이프라인(map, filter)으로 대체합니다.</p>
+<pre><code><span class="bad"># Bad</span>
+names = []
+for agent in agents:
+    if agent.is_active():
+        names.append(agent.name)
+
+<span class="good"># Good</span>
+names = [agent.name for agent in agents if agent.is_active()]
+</code></pre>
+    <a href="#toc-top" class="back-to-toc">↑ 목차로</a>
+  </div>
+
+  <div class="smell-item" id="smell-14">
+    <div class="smell-header"><div class="smell-num">14</div><div class="smell-title">성의 없는 요소 <span class="smell-en">Lazy Element</span></div></div>
+    <p>클래스나 함수가 내용이 너무 단순해서 굳이 별도로 존재할 필요가 없는 경우입니다.<br><strong>해결:</strong> 호출하는 쪽으로 인라인(Inline)하여 코드를 합칩니다.</p>
+<pre><code><span class="bad"># Bad</span>
+def is_true(val):
+    return val == True
+
+if is_true(flag): ...
+
+<span class="good"># Good</span>
+if flag == True: ...  # 굳이 함수가 필요 없음
+</code></pre>
+    <a href="#toc-top" class="back-to-toc">↑ 목차로</a>
+  </div>
+
+  <div class="smell-item" id="smell-15">
+    <div class="smell-header"><div class="smell-num">15</div><div class="smell-title">추측성 일반화 <span class="smell-en">Speculative Generality</span></div></div>
+    <p>"나중에 필요할지도 몰라"라며 당장 쓰지 않는 인터페이스나 파라미터를 잔뜩 만들어 둔 경우입니다.<br><strong>해결:</strong> YAGNI (You Aren't Gonna Need It). 당장 쓰지 않는 요소는 삭제합니다.</p>
+<pre><code><span class="bad"># Bad: 미래를 대비해 안 쓰는 인자들을 미리 선언해 둠</span>
+def process_data(data, future_flag=None, future_callback=None): ...
+
+<span class="good"># Good: 필요한 시점에 추가함</span>
+def process_data(data): ...
+</code></pre>
+    <a href="#toc-top" class="back-to-toc">↑ 목차로</a>
+  </div>
+
+  <div class="smell-item" id="smell-16">
+    <div class="smell-header"><div class="smell-num">16</div><div class="smell-title">임시 필드 <span class="smell-en">Temporary Field</span></div></div>
+    <p>특정 메서드를 실행할 때만 잠시 쓰이고 평소에는 비어있는(None) 객체 속성입니다.<br><strong>해결:</strong> 해당 속성을 함수의 지역 변수로 바꾸거나 매개변수로 넘깁니다.</p>
+<pre><code><span class="bad"># Bad</span>
+class Calculator:
+    def calc(self, data):
+        self.temp_result = data * 2  # 이 메서드에서만 쓰는 임시 필드
+        return self.temp_result
+
+<span class="good"># Good</span>
+class Calculator:
+    def calc(self, data):
+        temp_result = data * 2  # 지역 변수로 사용
+        return temp_result
+</code></pre>
+    <a href="#toc-top" class="back-to-toc">↑ 목차로</a>
+  </div>
+
+  <div class="smell-item" id="smell-17">
+    <div class="smell-header"><div class="smell-num">17</div><div class="smell-title">메시지 체인 <span class="smell-en">Message Chains</span></div></div>
+    <p>객체가 다른 객체를 끝없이 물고 늘어지는 형태입니다. 내부 구조가 외부에 너무 깊이 노출됩니다.<br><strong>해결:</strong> 위임 숨기기(Hide Delegate)를 통해 중간 단계를 감춥니다.</p>
+<pre><code><span class="bad"># Bad</span>
+manager_name = employee.get_department().get_manager().get_name()
+
+<span class="good"># Good: Employee 클래스 내부에 위임 메서드를 만듦</span>
+manager_name = employee.get_manager_name()
+</code></pre>
+    <a href="#toc-top" class="back-to-toc">↑ 목차로</a>
+  </div>
+
+  <div class="smell-item" id="smell-18">
+    <div class="smell-header"><div class="smell-num">18</div><div class="smell-title">중재자 <span class="smell-en">Middle Man</span></div></div>
+    <p>클래스의 메서드 대부분이 단순히 다른 클래스로 요청을 전달(위임)하기만 하는 빈 껍데기가 된 상태입니다.<br><strong>해결:</strong> 불필요한 중재자를 제거하고 클라이언트가 목적 객체와 직접 통신하게 합니다.</p>
+<pre><code><span class="bad"># Bad</span>
+class DepartmentWrapper:
+    def __init__(self, dept): self.dept = dept
+    def get_name(self): return self.dept.get_name()  # 의미 없는 전달
+
+<span class="good"># Good: Wrapper를 지우고 dept.get_name()을 직접 호출</span>
+</code></pre>
+    <a href="#toc-top" class="back-to-toc">↑ 목차로</a>
+  </div>
+
+  <div class="smell-item" id="smell-19">
+    <div class="smell-header"><div class="smell-num">19</div><div class="smell-title">내부자 거래 <span class="smell-en">Insider Trading</span></div></div>
+    <p>객체들이 서로의 비공개(private) 속성에 직접 접근하여 강하게 결합된 상태입니다.<br><strong>해결:</strong> 결합도를 낮추고 명시적인 퍼블릭 메서드(인터페이스)로만 통신합니다.</p>
+<pre><code><span class="bad"># Bad</span>
+agent_b._internal_queue.append(agent_a.data)  # 남의 내부 큐를 직접 조작
+
+<span class="good"># Good</span>
+agent_b.receive_data(agent_a.data)  # 명시적인 퍼블릭 메서드 사용
+</code></pre>
+    <a href="#toc-top" class="back-to-toc">↑ 목차로</a>
+  </div>
+
+  <div class="smell-item" id="smell-20">
+    <div class="smell-header"><div class="smell-num">20</div><div class="smell-title">거대한 클래스 <span class="smell-en">Large Class</span></div></div>
+    <p>하나의 클래스가 필드와 메서드를 너무 많이 가져 코드 파악이 힘든 경우입니다.<br><strong>해결:</strong> 관련된 속성과 메서드를 모아 새로운 클래스로 추출(분리)합니다.</p>
+<pre><code><span class="bad"># Bad: 너무 많은 책임을 가짐</span>
+class SystemCore:
+    def authenticate(self): ...
+    def save_db(self): ...
+    def render_ui(self): ...
+
+<span class="good"># Good: 책임별로 분리</span>
+class AuthManager: ...
+class DatabaseManager: ...
+</code></pre>
+    <a href="#toc-top" class="back-to-toc">↑ 목차로</a>
+  </div>
+
+  <div class="smell-item" id="smell-21">
+    <div class="smell-header"><div class="smell-num">21</div><div class="smell-title">데이터 클래스 <span class="smell-en">Data Class</span></div></div>
+    <p>데이터(속성)와 getter/setter만 있고 아무런 비즈니스 로직이 없는 클래스입니다. 이 경우 로직이 다른 곳에 파편화되어 있을 확률이 높습니다.<br><strong>해결:</strong> 이 데이터를 조작하는 외부 로직을 데이터 클래스 안으로 옮겨옵니다.</p>
+<pre><code><span class="bad"># Bad</span>
+class OrderData:
+    price: int; quantity: int
+
+def get_total(order): return order.price * order.quantity
+
+<span class="good"># Good: 로직을 데이터가 있는 곳으로 가져옴</span>
+class Order:
+    price: int; quantity: int
+    def get_total(self): return self.price * self.quantity
+</code></pre>
+    <a href="#toc-top" class="back-to-toc">↑ 목차로</a>
+  </div>
+
+  <div class="smell-item" id="smell-22">
+    <div class="smell-header"><div class="smell-num">22</div><div class="smell-title">서로 다른 인터페이스의 대안 클래스들 <span class="smell-en">Alternative Classes w/ Diff Interfaces</span></div></div>
+    <p>동일한 역할을 하는 클래스들인데 메서드 이름이나 파라미터가 달라서 쉽게 교체할 수 없는 경우입니다.<br><strong>해결:</strong> 다형성을 활용할 수 있도록 메서드 이름(인터페이스)을 동일하게 맞춥니다.</p>
+<pre><code><span class="bad"># Bad: 용도는 같은데 이름이 다름</span>
+class KafkaBroker: def publish_message(self, msg): ...
+class RabbitMQBroker: def send_data(self, msg): ...
+
+<span class="good"># Good: 인터페이스 통일</span>
+class KafkaBroker: def send(self, msg): ...
+class RabbitMQBroker: def send(self, msg): ...
+</code></pre>
+    <a href="#toc-top" class="back-to-toc">↑ 목차로</a>
+  </div>
+
+  <div class="smell-item" id="smell-23">
+    <div class="smell-header"><div class="smell-num">23</div><div class="smell-title">상속 포기 <span class="smell-en">Refused Bequest</span></div></div>
+    <p>자식 클래스가 부모의 기능을 물려받았으나, 전혀 사용하지 않거나 예외(NotImplemented)를 던지는 경우입니다. 상속 구조가 잘못된 것입니다.<br><strong>해결:</strong> 상속(Inheritance) 대신 위임(Composition)을 사용하도록 재설계합니다.</p>
+<pre><code><span class="bad"># Bad (상속의 오용)</span>
+class Stack(list):
+    # list를 상속받았으나, insert() 같은 기능은 Stack에 맞지 않아 오류를 냄
+    pass
+
+<span class="good"># Good (위임 사용)</span>
+class Stack:
+    def __init__(self):
+        self._list = []  # 리스트를 상속받지 않고 내부 속성으로 가지고 활용함
+</code></pre>
+    <a href="#toc-top" class="back-to-toc">↑ 목차로</a>
+  </div>
+
+</div><!-- /page -->
+
+<footer>
+  <span>Code Smell Catalog · 개발 지식 저장소</span>
+  <span><a href="index.html" style="color:inherit;text-decoration:none;">← 메인으로 돌아가기</a></span>
+</footer>
+</body>
+</html>

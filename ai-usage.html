@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI 시대에 필요한 것 — 개발 지식 저장소</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&family=Pretendard:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#1a1814;--ink-2:#3d3a34;--ink-3:#7a7670;--paper:#f5f2ec;--paper-2:#ede9e1;--paper-3:#e3ddd3;--accent-purple:#5c48d3;--accent-teal:#1a8f72;--accent-amber:#c97c1a;--accent-coral:#c94848;--accent-blue:#2666c0;--rule:#c8c2b8;--gap:1px solid var(--rule);}
+*{margin:0;padding:0;box-sizing:border-box;}html{scroll-behavior:smooth;}
+body{background:var(--paper);color:var(--ink);font-family:'Pretendard','Apple SD Gothic Neo',sans-serif;font-weight:400;line-height:1.7;overflow-x:hidden;}
+
+/* HERO — dark banner */
+.hero{background:var(--ink);color:var(--paper);padding:0 60px;border-bottom:3px solid var(--ink);}
+.hero-eyebrow{font-family:'DM Mono',monospace;font-size:11px;letter-spacing:.15em;text-transform:uppercase;color:var(--ink-3);padding:16px 0 12px;border-bottom:1px solid #3d3a34;display:flex;justify-content:space-between;}
+.hero-main{padding:48px 0 44px;display:grid;grid-template-columns:1fr 320px;gap:60px;align-items:end;}
+h1{font-family:'DM Serif Display',serif;font-size:clamp(34px,4.5vw,56px);line-height:1.05;letter-spacing:-.02em;color:var(--paper);}
+h1 em{font-style:italic;color:#9b8ef5;}
+.hero-desc{font-size:14px;color:#9c9891;line-height:1.85;border-left:1px solid #3d3a34;padding-left:24px;}
+.hero-desc strong{display:block;font-size:15px;color:var(--paper-2);font-weight:500;margin-bottom:8px;}
+
+nav{padding:0 60px;border-bottom:3px solid var(--ink);display:flex;flex-wrap:wrap;background:var(--paper);}
+.back-link{display:inline-flex;align-items:center;gap:6px;color:var(--accent-blue);text-decoration:none;font-family:'DM Mono',monospace;font-size:11px;letter-spacing:.08em;text-transform:uppercase;padding:13px 18px;border-right:var(--gap);border-left:var(--gap);transition:color .2s,background .2s;}
+.back-link:hover{background:var(--paper-2);color:var(--ink);}
+.page{max-width:1100px;margin:0 auto;padding:0 60px;}
+
+/* SECTIONS */
+.section-header{padding:44px 0 28px;display:flex;align-items:baseline;gap:16px;border-bottom:2px solid var(--ink);}
+.section-num{font-family:'DM Serif Display',serif;font-size:72px;line-height:1;color:var(--paper-3);letter-spacing:-.04em;flex-shrink:0;}
+.section-title-wrap h2{font-family:'DM Serif Display',serif;font-size:28px;line-height:1.1;letter-spacing:-.02em;}
+.section-title-wrap p{font-size:13px;color:var(--ink-3);margin-top:4px;}
+.content-block{padding:32px 0;border-bottom:var(--gap);}
+.content-block p{font-size:14px;color:var(--ink-2);line-height:1.8;margin-bottom:12px;}
+.content-block ul{padding-left:20px;margin-bottom:12px;}
+.content-block li{font-size:14px;color:var(--ink-2);line-height:1.8;margin-bottom:8px;}
+.content-block li strong{color:var(--ink);font-weight:600;}
+.highlight{font-weight:700;color:var(--accent-coral);}
+
+/* CALLOUT BOX */
+.callout{background:var(--paper-2);border-left:4px solid var(--accent-purple);padding:20px 24px;margin:24px 0;border-radius:0 4px 4px 0;}
+.callout p{font-size:15px;color:var(--ink);font-weight:500;margin:0;line-height:1.7;}
+
+/* COMPARISON TABLE */
+.compare-table-wrap{overflow-x:auto;margin:24px 0;}
+table{width:100%;border-collapse:collapse;font-size:13px;}
+thead tr{border-bottom:2px solid var(--ink);}
+thead th{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3);padding:12px 16px;text-align:left;font-weight:400;}
+tbody tr{border-bottom:var(--gap);transition:background .15s;}
+tbody tr:hover{background:var(--paper-2);}
+tbody td{padding:14px 16px;color:var(--ink-2);vertical-align:top;line-height:1.7;}
+tbody td:first-child{font-family:'DM Mono',monospace;font-size:11px;color:var(--ink-3);letter-spacing:.04em;text-align:center;width:80px;background:var(--paper-3);}
+tbody td strong{color:var(--ink);font-weight:600;}
+.td-coral{color:var(--accent-coral);}
+.td-teal{color:var(--accent-teal);}
+
+/* FEATURE LIST */
+.feature-list{display:grid;grid-template-columns:1fr 1fr;gap:0;margin:20px 0;}
+.feature-item{padding:20px 24px;border:var(--gap);border-left:none;border-top:none;}
+.feature-item:nth-child(odd){border-left:var(--gap);}
+.feature-item:nth-child(-n+2){border-top:var(--gap);}
+.feature-item .f-num{font-family:'DM Mono',monospace;font-size:10px;color:var(--ink-3);margin-bottom:8px;letter-spacing:.06em;}
+.feature-item h4{font-size:15px;font-weight:600;color:var(--ink);margin-bottom:6px;}
+.feature-item p{font-size:13px;color:var(--ink-3);margin:0;line-height:1.7;}
+
+footer{border-top:3px solid var(--ink);padding:22px 60px;display:flex;justify-content:space-between;align-items:center;font-family:'DM Mono',monospace;font-size:11px;color:var(--ink-3);letter-spacing:.08em;}
+@media(max-width:900px){.page{padding:0 20px;}.hero{padding:0 20px;}nav{padding:0 20px;}footer{padding:18px 20px;flex-direction:column;gap:6px;}.hero-main{grid-template-columns:1fr;}.hero-desc{border-left:none;border-top:1px solid #3d3a34;padding-left:0;padding-top:16px;}.feature-list{grid-template-columns:1fr;}.feature-item{border-left:var(--gap)!important;}}
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="hero-eyebrow">
+    <span>AI Builder · Beyond the Coder Paradigm</span>
+    <span>개발 지식 저장소</span>
+  </div>
+  <div class="hero-main page" style="padding-left:0;padding-right:0;">
+    <h1>AI 시대,<br>구조적 기본기가<br><em>더 중요한 이유</em></h1>
+    <div class="hero-desc">
+      <strong>🤖 AI Builder's Insight</strong>
+      단순 Coder를 넘어 시스템을 설계하고 조립하는 'AI Builder'의 통찰. AI가 코드를 순식간에 짜주는 시대에, 고전적인 구조적 원칙들이 오히려 더 중요해진 이유를 탐구합니다.
+    </div>
+  </div>
+</div>
+
+<nav>
+  <a href="index.html" class="back-link">← 메인으로</a>
+</nav>
+
+<div class="page">
+
+  <!-- Intro callout -->
+  <div style="padding:40px 0 0;">
+    <div class="callout">
+      <p>AI가 코드를 순식간에 짜주는 시대에, 객체지향이나 클린 코드 같은 고전적인 개념들이 여전히 필요할까요? 결론부터 말하자면, <strong>오히려 AI 시대이기에 이러한 구조적 기본기가 중요해졌습니다.</strong></p>
+    </div>
+  </div>
+
+  <!-- 1. TDD -->
+  <div class="section-header" id="tdd">
+    <div class="section-num">01</div>
+    <div class="section-title-wrap">
+      <h2>TDD: AI 코드를 통제하는 완벽한 '고삐'</h2>
+      <p>단위 테스트가 AI의 불확실성을 통제하는 가장 확실한 수단입니다</p>
+    </div>
+  </div>
+
+  <div class="content-block">
+    <p>AI는 코드를 빠르고 그럴싸하게 짜지만, 종종 비즈니스 로직의 예외 상황을 놓치거나 환각(Hallucination)을 일으킵니다. 이때 <strong>단위 테스트(Unit Test)</strong>가 빛을 발합니다.</p>
+    <ul>
+      <li>내가 먼저 요구사항에 맞춰 꼼꼼하게 <strong>실패하는 테스트(Red)</strong>를 작성합니다.</li>
+      <li>AI에게 "이 단위 테스트를 통과하는 함수를 구현해 줘"라고 지시합니다.</li>
+      <li>AI가 어떤 복잡한 코드를 뱉어내든, 우리는 테스트가 <strong>초록색(Green)</strong>으로 통과하는지만 확인하면 됩니다. TDD는 AI의 불확실성을 통제하는 가장 확실한 수단입니다.</li>
+    </ul>
+  </div>
+
+  <!-- 2. SRP + Prompt -->
+  <div class="section-header" id="srp">
+    <div class="section-num">02</div>
+    <div class="section-title-wrap">
+      <h2>프롬프트 엔지니어링 = 클린 코드</h2>
+      <p>AI에게 지시를 내릴 때도 단일 책임 원칙(SRP)이 그대로 적용됩니다</p>
+    </div>
+  </div>
+
+  <div class="content-block">
+    <p>AI에게 <span class="highlight">"데이터를 읽어와서 파싱하고 유효성을 검사한 뒤 DB에 넣어줘"</span>라고 뭉뚱그려 지시하면, 응집도가 낮고 결합도가 높은 스파게티 코드를 만들어냅니다.</p>
+    <p>대신 <strong>"이 데이터의 유효성을 검사하는 검증기(Validator) 클래스만 단일 책임으로 구현해 줘"</strong>라고 작고 명확하게 역할을 쪼개어 지시하면, 놀라울 정도로 깔끔한 코드를 얻을 수 있습니다.</p>
+    <div class="callout" style="border-left-color:var(--accent-teal);">
+      <p>클린 코드의 SRP 원칙 → 프롬프트를 작고 명확하게 분리 → AI 산출물의 품질 상승</p>
+    </div>
+  </div>
+
+  <!-- 3. AI 툴이 나와도 -->
+  <div class="section-header" id="ai-tools">
+    <div class="section-num">03</div>
+    <div class="section-title-wrap">
+      <h2>전체 코드를 수정하는 AI가 등장했는데도?</h2>
+      <p>Claude, Cursor 등 강력한 AI 툴에도 불구하고 기본기를 고민해야 하는 이유</p>
+    </div>
+  </div>
+
+  <div class="content-block">
+    <p>최근 프로젝트 전체를 읽고 한 번에 수십 개의 파일을 수정해 주는 강력한 AI 툴들이 등장했습니다. 그럼에도 불구하고 우리가 객체지향 원칙을 고민하고 직접 리팩터링을 주도해야 하는 이유는 명확합니다.</p>
+    <div class="feature-list">
+      <div class="feature-item">
+        <div class="f-num">이유 01</div>
+        <h4>도메인 지식은 사람의 머릿속에</h4>
+        <p>AI는 논리적인 압축은 잘하지만, 현실 도메인의 제약과 미래의 확장 계획은 알지 못합니다. 아키텍처적 결단은 현장과 비즈니스를 아는 사람만이 내릴 수 있습니다.</p>
+      </div>
+      <div class="feature-item">
+        <div class="f-num">이유 02</div>
+        <h4>블랙박스 리뷰 책임</h4>
+        <p>AI가 50개의 파일을 한 번에 고쳤을 때, 발생할 수 있는 미묘한 데드락이나 동시성 문제는 사람이 검증해야 합니다. 클린 코드 구조가 있어야만 AI의 산출물을 제대로 '리뷰'할 수 있습니다.</p>
+      </div>
+      <div class="feature-item">
+        <div class="f-num">이유 03</div>
+        <h4>AI가 더 잘 일하는 '레일'</h4>
+        <p>잘 리팩터링된 코드는 AI에게도 최고의 작업 환경입니다. 단일 책임 원칙(SRP)이 지켜진 명확한 인터페이스를 던져주면 AI는 환각 없이 훨씬 정교한 코드를 짭니다.</p>
+      </div>
+      <div class="feature-item">
+        <div class="f-num">이유 04</div>
+        <h4>설계 의도의 지속성</h4>
+        <p>코드베이스에 담긴 아키텍처 의도는 사람만이 유지할 수 있습니다. AI는 현재 상태를 보고 개선하지만, 왜 그렇게 설계했는지의 맥락은 개발자의 머릿속에 있습니다.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. Coder vs Builder -->
+  <div class="section-header" id="builder">
+    <div class="section-num">04</div>
+    <div class="section-title-wrap">
+      <h2>단순 Coder를 넘어 'AI Builder'로</h2>
+      <p>Coder의 시대가 가고 Builder의 시대가 왔습니다</p>
+    </div>
+  </div>
+
+  <div class="content-block" style="border-bottom:none;padding-bottom:48px;">
+    <p>AI 코딩 어시스턴트의 발전으로 인해 개발 생태계에는 새로운 패러다임이 자리 잡았습니다. 단순히 프로그래밍 언어의 문법을 타이핑하는 역할에서 벗어나, AI가 생성한 컴포넌트들을 조립하여 실제 동작하는 거대한 시스템을 엮어내는 '건축가'로 진화하는 것입니다.</p>
+    <div class="compare-table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>구분</th>
+            <th class="td-coral">전통적인 Coder</th>
+            <th class="td-teal">AI 시대의 Builder</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>핵심 질문</td>
+            <td>이 로직을 <strong>어떻게(How)</strong> 코드로 구현할까?</td>
+            <td>어떤 <strong>문제(What)</strong>를 해결하고 어떻게 시스템으로 조립할까?</td>
+          </tr>
+          <tr>
+            <td>주요 업무</td>
+            <td>문법 암기, 직접 타이핑, 단순 버그 수정</td>
+            <td>아키텍처 설계, 결합도 통제, 프롬프트 엔지니어링 및 코드 리뷰</td>
+          </tr>
+          <tr>
+            <td>코드의 의미</td>
+            <td>개발자가 직접 한 땀 한 땀 짜낸 <strong>'최종 결과물'</strong></td>
+            <td>시스템을 구축하기 위해 AI를 시켜 얻어낸 <strong>'부품(Component)'</strong></td>
+          </tr>
+          <tr>
+            <td>필수 역량</td>
+            <td>특정 언어의 문법 및 라이브러리 숙련도</td>
+            <td><strong>구조적 설계 능력</strong> — 응집도, 결합도, 패턴 활용</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div><!-- /page -->
+
+<footer>
+  <span>AI Builder's Insight · 개발 지식 저장소</span>
+  <span><a href="index.html" style="color:inherit;text-decoration:none;">← 메인으로 돌아가기</a></span>
+</footer>
+</body>
+</html>

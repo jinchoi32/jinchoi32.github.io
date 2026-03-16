@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Clean Code & OOP — 개발 지식 저장소</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&family=Pretendard:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({startOnLoad:true,theme:'base',themeVariables:{primaryColor:'#ede9fc',primaryTextColor:'#1a1814',primaryBorderColor:'#c8c2b8',lineColor:'#7a7670',fontSize:'13px'}});</script>
+<style>
+:root{--ink:#1a1814;--ink-2:#3d3a34;--ink-3:#7a7670;--paper:#f5f2ec;--paper-2:#ede9e1;--paper-3:#e3ddd3;--accent-purple:#5c48d3;--accent-teal:#1a8f72;--accent-amber:#c97c1a;--accent-coral:#c94848;--accent-blue:#2666c0;--rule:#c8c2b8;--gap:1px solid var(--rule);}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{background:var(--paper);color:var(--ink);font-family:'Pretendard','Apple SD Gothic Neo',sans-serif;font-weight:400;line-height:1.7;overflow-x:hidden;}
+header{border-bottom:3px solid var(--ink);padding:0 60px;}
+.header-eyebrow{font-family:'DM Mono',monospace;font-size:11px;letter-spacing:.15em;text-transform:uppercase;color:var(--ink-3);padding:16px 0 12px;border-bottom:var(--gap);display:flex;justify-content:space-between;}
+.header-main{padding:36px 0 32px;display:grid;grid-template-columns:1fr 300px;gap:48px;align-items:end;}
+h1{font-family:'DM Serif Display',serif;font-size:clamp(34px,4.5vw,56px);line-height:1.05;letter-spacing:-.02em;}
+h1 em{font-style:italic;color:var(--accent-purple);}
+.header-meta{font-size:13px;color:var(--ink-3);line-height:1.8;border-left:var(--gap);padding-left:24px;}
+.header-meta strong{display:block;font-size:15px;color:var(--ink-2);font-weight:500;margin-bottom:6px;}
+nav{padding:0 60px;border-bottom:3px solid var(--ink);display:flex;flex-wrap:wrap;}
+.back-link{display:inline-flex;align-items:center;gap:6px;color:var(--accent-blue);text-decoration:none;font-family:'DM Mono',monospace;font-size:11px;letter-spacing:.08em;text-transform:uppercase;padding:13px 18px;border-right:var(--gap);border-left:var(--gap);transition:color .2s,background .2s;}
+.back-link:hover{background:var(--paper-2);color:var(--ink);}
+.page{max-width:1100px;margin:0 auto;padding:0 60px;}
+.section-header{padding:44px 0 28px;display:flex;align-items:baseline;gap:16px;border-bottom:2px solid var(--ink);}
+.section-num{font-family:'DM Serif Display',serif;font-size:72px;line-height:1;color:var(--paper-3);letter-spacing:-.04em;flex-shrink:0;}
+.section-title-wrap h2{font-family:'DM Serif Display',serif;font-size:28px;line-height:1.1;letter-spacing:-.02em;}
+.section-title-wrap p{font-size:13px;color:var(--ink-3);margin-top:4px;}
+.content-block{padding:32px 0;border-bottom:var(--gap);}
+.content-block:last-child{border-bottom:none;}
+.content-block h3{font-family:'DM Serif Display',serif;font-size:22px;letter-spacing:-.01em;margin-bottom:12px;}
+.content-block p{font-size:14px;color:var(--ink-2);line-height:1.8;margin-bottom:14px;}
+.content-block ul{padding-left:20px;margin-bottom:14px;}
+.content-block li{font-size:14px;color:var(--ink-2);line-height:1.8;margin-bottom:6px;}
+.content-block li strong{color:var(--ink);font-weight:600;}
+pre{background:var(--paper-3);border:var(--gap);border-radius:4px;padding:16px 20px;overflow-x:auto;margin:16px 0;}
+code{font-family:'DM Mono','Consolas',monospace;font-size:12.5px;line-height:1.65;color:var(--ink-2);}
+.bad{color:var(--accent-coral);font-weight:600;}
+.good{color:var(--accent-teal);font-weight:600;}
+.highlight{font-weight:600;color:var(--accent-coral);}
+.pattern-tag{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.12em;text-transform:uppercase;padding:3px 9px;border-radius:2px;display:inline-block;margin-bottom:14px;font-weight:500;}
+.tag-purple{background:#ede9fc;color:var(--accent-purple);}
+.principle-grid{display:grid;grid-template-columns:1fr 1fr;gap:0;margin:20px 0;}
+.principle-card{padding:24px;border:var(--gap);border-left:none;border-top:none;}
+.principle-card:nth-child(odd){border-left:var(--gap);}
+.principle-card:nth-child(-n+2){border-top:var(--gap);}
+.principle-card h4{font-family:'DM Serif Display',serif;font-size:18px;margin-bottom:8px;}
+.principle-card p{font-size:13px;color:var(--ink-3);line-height:1.7;margin:0;}
+.diagram-wrap{background:var(--paper-2);border:var(--gap);border-radius:4px;padding:20px;margin:16px 0;overflow:hidden;}
+.diagram-wrap .mermaid{display:flex;justify-content:center;}
+.diagram-note{text-align:center;font-size:13px;color:var(--ink-3);margin-top:-5px;margin-bottom:16px;font-style:italic;}
+footer{border-top:3px solid var(--ink);padding:22px 60px;display:flex;justify-content:space-between;align-items:center;font-family:'DM Mono',monospace;font-size:11px;color:var(--ink-3);letter-spacing:.08em;}
+@media(max-width:900px){.page{padding:0 20px;}header{padding:0 20px;}nav{padding:0 20px;}footer{padding:18px 20px;flex-direction:column;gap:6px;}.header-main{grid-template-columns:1fr;}.header-meta{border-left:none;border-top:var(--gap);padding-left:0;padding-top:16px;}.principle-grid{grid-template-columns:1fr;}.principle-card{border-left:var(--gap)!important;}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-eyebrow">
+    <span>Clean Code &amp; OOP Design Principles</span>
+    <span>개발 지식 저장소</span>
+  </div>
+  <div class="header-main page" style="padding-left:0;padding-right:0;">
+    <h1>✨ 클린 코드 &amp;<br><em>객체지향</em> 설계</h1>
+    <div class="header-meta">
+      <strong>Clean Code &amp; OOP</strong>
+      실제 코드를 구현하고 유지보수하기 위해 반드시 알아야 할 구조적 설계 원칙들을 정리합니다. 결합도·응집도부터 SOLID 5원칙까지.
+    </div>
+  </div>
+</header>
+
+<nav>
+  <a href="index.html" class="back-link">← 메인으로</a>
+</nav>
+
+<div class="page">
+
+  <div class="section-header" id="coupling">
+    <div class="section-num">01</div>
+    <div class="section-title-wrap">
+      <h2>결합도 &amp; 응집도</h2>
+      <p>좋은 설계의 핵심 — 응집도는 높이고, 결합도는 낮추기</p>
+    </div>
+  </div>
+
+  <div class="content-block">
+    <div class="principle-grid">
+      <div class="principle-card">
+        <h4>응집도 (Cohesion)</h4>
+        <p>하나의 모듈(클래스) 내부 요소들이 서로 얼마나 밀접하게 관련되어 있는지를 나타냅니다. 하나의 클래스가 단일 목적을 가질수록 응집도가 <strong>높습니다</strong>.</p>
+      </div>
+      <div class="principle-card">
+        <h4>결합도 (Coupling)</h4>
+        <p>서로 다른 모듈 간의 의존성 정도를 나타냅니다. 모듈 간 연결이 느슨할수록 한 쪽의 변경이 다른 쪽에 영향을 덜 미치므로 유지보수에 <strong>유리합니다</strong>.</p>
+      </div>
+    </div>
+<pre><code><span class="bad"># Bad — 응집도 낮음, 결합도 높음</span>
+class SystemManager:
+    def process_data(self, data): pass  # 복잡한 데이터 처리 로직
+    def send_alert(self, msg): pass     # SMTP 서버 직접 연결 로직
+
+<span class="good"># Good — 응집도 높음, 결합도 낮음</span>
+class DataProcessor:
+    def process(self, data): pass
+
+class AlertSender:
+    def send(self, msg): pass
+</code></pre>
+  </div>
+
+  <div class="section-header" id="dependency">
+    <div class="section-num">02</div>
+    <div class="section-title-wrap">
+      <h2>"A가 B에 의존한다"의 의미</h2>
+      <p>의존성이란 무엇이고 왜 문제가 되는가</p>
+    </div>
+  </div>
+
+  <div class="content-block">
+    <p>A 클래스의 내부 구현에서 B 클래스를 <strong>직접 참조하거나 생성하여 사용할 때</strong> "A는 B에 의존한다"고 합니다. 이는 즉, <span class="highlight">B의 코드가 변경되면 A의 코드도 수정되어야 할 위험이 있음</span>을 의미합니다.</p>
+<pre><code>class KafkaBroker:
+    def publish(self, topic, message):
+        print(f"[{topic}]로 메시지 발행: {message}")
+
+<span class="bad"># Agent(A)가 KafkaBroker(B)를 직접 생성하고 의존함</span>
+class CommunicationAgent:
+    def __init__(self):
+        self.broker = KafkaBroker()  <span class="bad"># RabbitMQ로 바뀐다면 Agent 코드도 수정 필요</span>
+
+    def send_data(self, data):
+        self.broker.publish("system_events", data)
+</code></pre>
+  </div>
+
+  <div class="section-header" id="oop">
+    <div class="section-num">03</div>
+    <div class="section-title-wrap">
+      <h2>객체지향 4가지 기본 원리</h2>
+      <p>추상화 · 캡슐화 · 상속 · 다형성</p>
+    </div>
+  </div>
+
+  <div class="content-block">
+    <div class="principle-grid">
+      <div class="principle-card">
+        <h4>추상화 (Abstraction)</h4>
+        <p>복잡한 내부 구현을 숨기고, 외부에는 공통된 인터페이스(필수 기능)만 제공합니다.</p>
+      </div>
+      <div class="principle-card">
+        <h4>캡슐화 (Encapsulation)</h4>
+        <p>상태(데이터)와 행위(메서드)를 하나로 묶고, 외부에서 내부 상태를 직접 조작하지 못하게 은닉합니다.</p>
+      </div>
+      <div class="principle-card">
+        <h4>상속 (Inheritance)</h4>
+        <p>공통된 기능(부모 클래스)을 물려받아 새로운 클래스(자식 클래스)를 확장합니다.</p>
+      </div>
+      <div class="principle-card">
+        <h4>다형성 (Polymorphism)</h4>
+        <p>동일한 인터페이스나 메서드 호출이 객체의 실제 타입에 따라 다르게 동작합니다.</p>
+      </div>
+    </div>
+<pre><code>from abc import ABC, abstractmethod
+
+<span class="good"># 1. 추상화: 에이전트의 공통 뼈대 설계</span>
+class BaseAgent(ABC):
+    def __init__(self, agent_id):
+        self.__agent_id = agent_id  <span class="good"># 2. 캡슐화: ID와 상태를 외부에서 직접 수정 불가(__)  </span>
+        self.__status = "IDLE"
+
+    def get_id(self):
+        return self.__agent_id
+
+    @abstractmethod
+    def execute_task(self):
+        pass
+
+<span class="good"># 3. 상속: BaseAgent의 특성을 물려받아 구현</span>
+class ProductionAgent(BaseAgent):
+    def execute_task(self):  <span class="good"># 4. 다형성</span>
+        return f"[{self.get_id()}] 재공 관련 제어 시작"
+
+class MonitoringAgent(BaseAgent):
+    def execute_task(self):  <span class="good"># 4. 다형성</span>
+        return f"[{self.get_id()}] 설비 관련 모니터링 시작"
+
+agents = [ProductionAgent("AGT-P01"), MonitoringAgent("AGT-M01")]
+for agent in agents:
+    print(agent.execute_task())
+</code></pre>
+  </div>
+
+  <div class="section-header" id="solid">
+    <div class="section-num">04</div>
+    <div class="section-title-wrap">
+      <h2>SOLID 설계 원칙</h2>
+      <p>객체지향 5원칙 — Single / Open-Closed / Liskov / Interface Segregation / Dependency Inversion</p>
+    </div>
+  </div>
+
+  <div class="content-block">
+    <span class="pattern-tag tag-purple">SRP · Single Responsibility</span>
+    <h3>단일 책임 원칙</h3>
+    <p>클래스를 변경해야 하는 이유는 단 <span class="highlight">하나</span>여야 합니다.</p>
+    <div class="diagram-wrap"><div class="mermaid">
+classDiagram
+  class DataAnalyzer {
+    +analyze(data)
+  }
+  class CsvExporter {
+    +export(data)
+  }
+  note for DataAnalyzer "분석과 저장 책임을 분리"
+    </div></div>
+<pre><code><span class="bad"># Bad — 분석과 저장 책임 혼재</span>
+class DataHandler:
+    def analyze(self, data): ...
+    def save_to_csv(self, data): ...
+
+<span class="good"># Good — 분석과 저장 분리</span>
+class DataAnalyzer:
+    def analyze(self, data): ...
+
+class CsvExporter:
+    def export(self, data): ...
+</code></pre>
+  </div>
+
+  <div class="content-block">
+    <span class="pattern-tag tag-purple">OCP · Open-Closed</span>
+    <h3>개방-폐쇄 원칙</h3>
+    <p><span class="highlight">확장에는 열려</span>있고, <span class="highlight">수정은 닫혀</span>있어야 합니다.</p>
+    <div class="diagram-wrap"><div class="mermaid">
+classDiagram
+  class Sensor {
+    &lt;&lt;interface&gt;&gt;
+    +read_value()
+  }
+  class TemperatureSensor {
+    +read_value()
+  }
+  class PressureSensor {
+    +read_value()
+  }
+  Sensor <|-- TemperatureSensor
+  Sensor <|-- PressureSensor
+    </div></div>
+<pre><code>from abc import ABC, abstractmethod
+
+class Sensor(ABC):
+    @abstractmethod
+    def read_value(self): pass
+
+class TemperatureSensor(Sensor):
+    def read_value(self): return 25.5
+
+class PressureSensor(Sensor):
+    def read_value(self): return 1.2
+
+<span class="good"># 새로운 센서가 추가되어도 아래 코드는 수정 불필요!</span>
+def read_all_sensors(sensors: list[Sensor]):
+    for sensor in sensors:
+        print(sensor.read_value())
+</code></pre>
+  </div>
+
+  <div class="content-block">
+    <span class="pattern-tag tag-purple">LSP · Liskov Substitution</span>
+    <h3>리스코프 치환 원칙</h3>
+    <p>자식 클래스는 언제나 <span class="highlight">부모 클래스를 대체</span>할 수 있어야 합니다.</p>
+    <div class="diagram-wrap"><div class="mermaid">
+classDiagram
+  class Bird {
+    +fly()
+  }
+  class Eagle {
+    +fly()
+  }
+  class Penguin {
+    +fly()
+  }
+  Bird <|-- Eagle
+  Bird <|-- Penguin
+    </div></div>
+    <p class="diagram-note" style="color:var(--accent-coral); font-weight:500;">❌ Penguin 클래스에서 fly() 호출 시 예외 발생 (부모 규약 위반)</p>
+<pre><code>class Bird:
+    def fly(self): print("하늘을 납니다.")
+
+class Eagle(Bird): pass
+
+class Penguin(Bird):
+    def fly(self):
+        <span class="bad"># Bad — 펭귄은 날 수 없어 예외 발생. Bird를 대체할 수 없음!</span>
+        raise NotImplementedError("펭귄은 날 수 없습니다.")
+</code></pre>
+  </div>
+
+  <div class="content-block">
+    <span class="pattern-tag tag-purple">ISP · Interface Segregation</span>
+    <h3>인터페이스 분리 원칙</h3>
+    <p>자신이 이용하지 않는 메서드에 의존하면 안 됩니다.</p>
+    <div class="diagram-wrap"><div class="mermaid">
+classDiagram
+  class Workable {
+    &lt;&lt;interface&gt;&gt;
+    +work()
+  }
+  class Eatable {
+    &lt;&lt;interface&gt;&gt;
+    +eat()
+  }
+  class HumanWorker {
+    +work()
+    +eat()
+  }
+  class RobotWorker {
+    +work()
+  }
+  Workable <|.. HumanWorker
+  Eatable <|.. HumanWorker
+  Workable <|.. RobotWorker
+    </div></div>
+<pre><code>class Workable(ABC):
+    @abstractmethod
+    def work(self): pass
+
+class Eatable(ABC):
+    @abstractmethod
+    def eat(self): pass
+
+class HumanWorker(Workable, Eatable):
+    def work(self): print("일합니다.")
+    def eat(self): print("점심을 먹습니다.")
+
+<span class="good"># RobotWorker는 불필요한 eat() 구현 안 해도 됨</span>
+class RobotWorker(Workable):
+    def work(self): print("24시간 연속 가동합니다.")
+</code></pre>
+  </div>
+
+  <div class="content-block">
+    <span class="pattern-tag tag-purple">DIP · Dependency Inversion</span>
+    <h3>의존성 역전 원칙</h3>
+    <p>고수준 모듈이 저수준 모듈에 직접 의존하면 안 되며, 둘 다 <span class="highlight">'추상화'에 의존</span>해야 합니다.</p>
+    <div class="diagram-wrap"><div class="mermaid">
+classDiagram
+  class TaskManager {
+    -MessageBroker broker
+    +notify_done()
+  }
+  class MessageBroker {
+    &lt;&lt;interface&gt;&gt;
+    +send(msg)
+  }
+  class KafkaAdapter {
+    +send(msg)
+  }
+  class RabbitMQAdapter {
+    +send(msg)
+  }
+  TaskManager --> MessageBroker : uses
+  MessageBroker <|.. KafkaAdapter
+  MessageBroker <|.. RabbitMQAdapter
+    </div></div>
+<pre><code>from abc import ABC, abstractmethod
+
+class MessageBroker(ABC):
+    @abstractmethod
+    def send(self, msg): pass
+
+class RabbitMQAdapter(MessageBroker):
+    def send(self, msg): print(f"RabbitMQ로 전송: {msg}")
+
+class KafkaAdapter(MessageBroker):
+    def send(self, msg): print(f"Kafka로 전송: {msg}")
+
+<span class="good"># 고수준 모듈: 구현체가 아닌 추상화(MessageBroker)에 의존</span>
+class TaskManager:
+    def __init__(self, broker: MessageBroker):
+        self.broker = broker
+
+    def notify_done(self):
+        self.broker.send("작업 완료!")
+
+<span class="good"># 구현체를 갈아끼우기만 하면 됨</span>
+manager = TaskManager(KafkaAdapter())
+manager.notify_done()
+</code></pre>
+  </div>
+
+</div><footer>
+  <span>Clean Code &amp; OOP · 개발 지식 저장소</span>
+  <span><a href="index.html" style="color:inherit;text-decoration:none;">← 메인으로 돌아가기</a></span>
+</footer>
+</body>
+</html>

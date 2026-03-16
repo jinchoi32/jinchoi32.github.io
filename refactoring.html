@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Refactoring — 개발 지식 저장소</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&family=Pretendard:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#1a1814;--ink-2:#3d3a34;--ink-3:#7a7670;--paper:#f5f2ec;--paper-2:#ede9e1;--paper-3:#e3ddd3;--accent-purple:#5c48d3;--accent-teal:#1a8f72;--accent-amber:#c97c1a;--accent-coral:#c94848;--accent-blue:#2666c0;--rule:#c8c2b8;--gap:1px solid var(--rule);}
+*{margin:0;padding:0;box-sizing:border-box;}html{scroll-behavior:smooth;}
+body{background:var(--paper);color:var(--ink);font-family:'Pretendard','Apple SD Gothic Neo',sans-serif;font-weight:400;line-height:1.7;overflow-x:hidden;}
+header{border-bottom:3px solid var(--ink);padding:0 60px;}
+.header-eyebrow{font-family:'DM Mono',monospace;font-size:11px;letter-spacing:.15em;text-transform:uppercase;color:var(--ink-3);padding:16px 0 12px;border-bottom:var(--gap);display:flex;justify-content:space-between;}
+.header-main{padding:36px 0 32px;display:grid;grid-template-columns:1fr 300px;gap:48px;align-items:end;}
+h1{font-family:'DM Serif Display',serif;font-size:clamp(34px,4.5vw,54px);line-height:1.05;letter-spacing:-.02em;}
+h1 em{font-style:italic;color:var(--accent-teal);}
+.header-meta{font-size:13px;color:var(--ink-3);line-height:1.8;border-left:var(--gap);padding-left:24px;}
+.header-meta strong{display:block;font-size:15px;color:var(--ink-2);font-weight:500;margin-bottom:6px;}
+nav{padding:0 60px;border-bottom:3px solid var(--ink);display:flex;flex-wrap:wrap;}
+.back-link{display:inline-flex;align-items:center;gap:6px;color:var(--accent-blue);text-decoration:none;font-family:'DM Mono',monospace;font-size:11px;letter-spacing:.08em;text-transform:uppercase;padding:13px 18px;border-right:var(--gap);border-left:var(--gap);transition:color .2s,background .2s;}
+.back-link:hover{background:var(--paper-2);color:var(--ink);}
+.page{max-width:1100px;margin:0 auto;padding:0 60px;}
+.page-intro{padding:36px 0;border-bottom:var(--gap);}
+.page-intro p{font-size:14px;color:var(--ink-2);line-height:1.8;}
+
+/* ACCORDION */
+.accordion-group{padding:24px 0 48px;}
+details{border:var(--gap);border-top:none;background:var(--paper);}
+details:first-child{border-top:var(--gap);}
+details[open]{background:var(--paper-2);}
+details[open]>summary{border-bottom:var(--gap);}
+summary{list-style:none;outline:none;cursor:pointer;padding:20px 28px;display:flex;align-items:center;gap:14px;transition:background .2s;}
+summary::-webkit-details-marker{display:none;}
+summary:hover{background:var(--paper-2);}
+.sum-num{font-family:'DM Mono',monospace;font-size:11px;color:var(--ink-3);flex-shrink:0;letter-spacing:.06em;}
+.sum-title{font-family:'DM Serif Display',serif;font-size:20px;letter-spacing:-.01em;flex:1;}
+.sum-count{font-family:'DM Mono',monospace;font-size:10px;color:var(--ink-3);letter-spacing:.1em;text-transform:uppercase;margin-left:auto;}
+.sum-arrow{font-size:12px;color:var(--ink-3);transition:transform .2s;flex-shrink:0;}
+details[open] .sum-arrow{transform:rotate(90deg);}
+details>p.group-desc{font-size:13px;color:var(--ink-3);padding:16px 28px;border-bottom:var(--gap);font-style:italic;}
+
+/* ITEMS */
+.ref-item{padding:24px 28px;border-bottom:var(--gap);}
+.ref-item:last-child{border-bottom:none;}
+.item-header{display:flex;align-items:baseline;gap:10px;margin-bottom:10px;}
+.item-num{font-family:'DM Mono',monospace;font-size:10px;color:var(--ink-3);flex-shrink:0;}
+.item-title{font-family:'DM Serif Display',serif;font-size:18px;letter-spacing:-.01em;color:var(--accent-blue);}
+.ref-item p{font-size:13px;color:var(--ink-3);line-height:1.75;margin-bottom:10px;}
+pre{background:var(--paper-3);border:var(--gap);border-radius:4px;padding:12px 16px;overflow-x:auto;margin:10px 0;}
+code{font-family:'DM Mono','Consolas',monospace;font-size:12px;line-height:1.65;color:var(--ink-2);}
+.bad{color:var(--accent-coral);font-weight:600;}
+.good{color:var(--accent-teal);font-weight:600;}
+footer{border-top:3px solid var(--ink);padding:22px 60px;display:flex;justify-content:space-between;align-items:center;font-family:'DM Mono',monospace;font-size:11px;color:var(--ink-3);letter-spacing:.08em;}
+@media(max-width:900px){.page{padding:0 20px;}header,nav{padding:0 20px;}footer{padding:18px 20px;flex-direction:column;gap:6px;}.header-main{grid-template-columns:1fr;}.header-meta{border-left:none;border-top:var(--gap);padding-left:0;padding-top:16px;}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-eyebrow">
+    <span>Refactoring Catalog · Martin Fowler</span>
+    <span>개발 지식 저장소</span>
+  </div>
+  <div class="header-main page" style="padding-left:0;padding-right:0;">
+    <h1>♻️<br><em>리팩터링</em><br>기법 카탈로그</h1>
+    <div class="header-meta">
+      <strong>Refactoring — Full Catalog</strong>
+      마틴 파울러의 리팩터링 전체 기법에 대한 Python 예시 코드입니다. 다중 에이전트 시스템(MAS) 구현 시 마주치는 상황들을 가정하여 작성되었습니다.
+    </div>
+  </div>
+</header>
+
+<nav>
+  <a href="index.html" class="back-link">← 메인으로</a>
+</nav>
+
+<div class="page">
+  <div class="page-intro">
+    <p>동작은 그대로 유지한 채 코드의 구조를 개선하는 것이 리팩터링의 본질입니다. 아래 7개 카테고리를 클릭해 펼쳐보세요.</p>
+  </div>
+
+  <div class="accordion-group">
+
+    <!-- 1. 기본 -->
+    <details open>
+      <summary>
+        <span class="sum-num">01</span>
+        <span class="sum-title">기본 (Basic)</span>
+        <span class="sum-count">11 techniques</span>
+        <span class="sum-arrow">›</span>
+      </summary>
+      <p class="group-desc">함수 추출·인라인, 변수 추출·인라인, 이름 변경, 단계 쪼개기 등 가장 기본적이고 자주 쓰이는 기법들입니다.</p>
+
+      <div class="ref-item">
+        <div class="item-header"><span class="item-num">1.</span><span class="item-title">Extract Function (함수 추출하기)</span></div>
+<pre><code><span class="bad"># Bad</span>
+def print_agent(agent):
+    print(f"ID: {agent.id}")
+    print(f"Status: {agent.status}")
+
+<span class="good"># Good</span>
+def print_agent(agent):
+    print_details(agent)
+
+def print_details(agent):
+    print(f"ID: {agent.id}\nStatus: {agent.status}")</code></pre>
+      </div>
+
+      <div class="ref-item">
+        <div class="item-header"><span class="item-num">2.</span><span class="item-title">Inline Function (함수 인라인하기)</span></div>
+<pre><code><span class="bad"># Bad</span>
+def get_rating(agent): return _more_than_five_tasks(agent)
+def _more_than_five_tasks(agent): return agent.tasks > 5
+
+<span class="good"># Good</span>
+def get_rating(agent): return agent.tasks > 5</code></pre>
+      </div>
+
+      <div class="ref-item">
+        <div class="item-header"><span class="item-num">3.</span><span class="item-title">Extract Variable (변수 추출하기)</span></div>
+<pre><code><span class="bad"># Bad</span>
+if agent.state == "RUN" and agent.battery > 10 and not agent.error: pass
+
+<span class="good"># Good</span>
+is_ready = agent.state == "RUN" and agent.battery > 10 and not agent.error
+if is_ready: pass</code></pre>
+      </div>
+
+      <div class="ref-item">
+        <div class="item-header"><span class="item-num">4.</span><span class="item-title">Inline Variable (변수 인라인하기)</span></div>
+<pre><code><span class="bad"># Bad</span>
+base_price = agent.base_price
+return base_price > 1000
+
+<span class="good"># Good</span>
+return agent.base_price > 1000</code></pre>
+      </div>
+
+      <div class="ref-item">
+        <div class="item-header"><span class="item-num">5.</span><span class="item-title">Change Function Declaration (함수 선언 바꾸기)</span></div>
+<pre><code><span class="bad"># Bad: 이름이 불명확함</span>
+def circum(r): pass
+
+<span class="good"># Good: 의도가 분명한 이름과 파라미터</span>
+def circumference(radius): pass</code></pre>
+      </div>
+
+      <div class="ref-item">
+        <div class="item-header"><span class="item-num">6.</span><span class="item-title">Encapsulate Variable (변수 캡슐화하기)</span></div>
+<pre><code><span class="bad"># Bad</span>
+default_owner = "Admin"
+
+<span class="good"># Good</span>
+_default_owner = "Admin"
+def get_default_owner(): return _default_owner
+def set_default_owner(arg): global _default_owner; _default_owner = arg</code></pre>
+      </div>
+
+      <div class="ref-item">
+        <div class="item-header"><span class="item-num">7.</span><span class="item-title">Rename Variable (변수 이름 바꾸기)</span></div>
+<pre><code><span class="bad"># Bad</span>
+a = "AGT-01"
+
+<span class="good"># Good</span>
+agent_id = "AGT-01"</code></pre>
+      </div>
+
+      <div class="ref-item">
+        <div class="item-header"><span class="item-num">8.</span><span class="item-title">Introduce Parameter Object (매개변수 객체 만들기)</span></div>
+<pre><code><span class="bad"># Bad</span>
+def get_tasks(start_date, end_date): pass
+
+<span class="good"># Good</span>
+def get_tasks(date_range): pass  # date_range는 객체</code></pre>
+      </div>
+
+      <div class="ref-item">
+        <div class="item-header"><span class="item-num">9.</span><span class="item-title">Combine Functions into Class (여러 함수를 클래스로 묶기)</span></div>
+<pre><code><span class="bad"># Bad</span>
+def base_charge(month): pass
+def tax_charge(month): pass
+
+<span class="good"># Good</span>
+class ChargeCalculator:
+    def base_charge(self): pass
+    def tax_charge(self): pass</code></pre>
+      </div>
+
+      <div class="ref-item">
+        <div class="item-header"><span class="item-num">10.</span><span class="item-title">Combine Functions into Transform (여러 함수를 변환 함수로 묶기)</span></div>
+<pre><code><span class="bad"># Bad</span>
+base = calc_base(raw_data)
+tax = calc_tax(raw_data)
+
+<span class="good"># Good: 원본 데이터를 받아 파생 데이터를 모두 추가해 반환</span>
+def enrich_data(raw_data):
+    return {**raw_data, "base": calc_base(raw_data), "tax": calc_tax(raw_data)}</code></pre>
+      </div>
+
+      <div class="ref-item">
+        <div class="item-header"><span class="item-num">11.</span><span class="item-title">Split Phase (단계 쪼개기)</span></div>
+<pre><code><span class="bad"># Bad: 파싱과 로직이 섞임</span>
+def process(data_string):
+    data = data_string.split(",")
+    return int(data[0]) * int(data[1])
+
+<span class="good"># Good: 파싱 단계와 계산 단계를 분리</span>
+def process(data_string):
+    parsed = parse(data_string)   # 단계 1
+    return calculate(parsed)      # 단계 2</code></pre>
+      </div>
+    </details>
+
+    <!-- 2. 캡슐화 -->
+    <details>
+      <summary>
+        <span class="sum-num">02</span>
+        <span class="sum-title">캡슐화 (Encapsulation)</span>
+        <span class="sum-count">9 techniques</span>
+        <span class="sum-arrow">›</span>
+      </summary>
+      <p class="group-desc">필드, 컬렉션, 클래스를 적절히 숨기고 드러내는 기법들입니다.</p>
+      <div class="ref-item"><div class="item-header"><span class="item-num">1.</span><span class="item-title">Encapsulate Field (필드 캡슐화하기)</span></div><pre><code><span class="bad"># Bad</span>
+agent.name = "Bot"
+
+<span class="good"># Good</span>
+agent.set_name("Bot")  # 파이썬에선 @property 데코레이터 활용 권장</code></pre></div>
+      <div class="ref-item"><div class="item-header"><span class="item-num">2.</span><span class="item-title">Encapsulate Collection (컬렉션 캡슐화하기)</span></div><pre><code><span class="bad"># Bad</span>
+agent.tasks.append("Task1")  # 외부에서 리스트 직접 조작
+
+<span class="good"># Good</span>
+agent.add_task("Task1")  # 내부에서 조작
+def get_tasks(self): return self.tasks.copy()  # 읽기 전용 복제본 반환</code></pre></div>
+      <div class="ref-item"><div class="item-header"><span class="item-num">3.</span><span class="item-title">Replace Primitive with Object (기본형을 객체로 바꾸기)</span></div><pre><code><span class="bad"># Bad</span>
+ip = "192.168.0.1"
+
+<span class="good"># Good</span>
+class IPAddress:
+    def __init__(self, value): self.value = value
+ip = IPAddress("192.168.0.1")</code></pre></div>
+      <div class="ref-item"><div class="item-header"><span class="item-num">4.</span><span class="item-title">Replace Temp with Query (임시 변수를 질의 함수로 바꾸기)</span></div><pre><code><span class="bad"># Bad</span>
+base_price = self.qty * self.price
+if base_price > 1000: ...
+
+<span class="good"># Good</span>
+if self.get_base_price() > 1000: ...
+def get_base_price(self): return self.qty * self.price</code></pre></div>
+      <div class="ref-item"><div class="item-header"><span class="item-num">5.</span><span class="item-title">Extract Class (클래스 추출하기)</span></div><pre><code><span class="bad"># Bad: 한 클래스에 데이터가 너무 많음</span>
+class Agent:
+    def __init__(self): self.id = ""; self.db_url = ""; self.db_port = 0
+
+<span class="good"># Good: DB 관련 정보는 별도 클래스로 추출</span>
+class DatabaseConfig: ...
+class Agent:
+    def __init__(self): self.db = DatabaseConfig()</code></pre></div>
+      <div class="ref-item"><div class="item-header"><span class="item-num">6.</span><span class="item-title">Inline Class (클래스 인라인하기)</span></div><pre><code><span class="bad"># Bad: 별 역할이 없는 클래스</span>
+class Address: self.city = "Seoul"
+class Person: self.addr = Address()
+
+<span class="good"># Good: 본래 클래스로 합침</span>
+class Person: self.city = "Seoul"</code></pre></div>
+      <div class="ref-item"><div class="item-header"><span class="item-num">7.</span><span class="item-title">Hide Delegate (위임 숨기기)</span></div><pre><code><span class="bad"># Bad: 클라이언트가 부서(Department) 객체까지 알아야 함</span>
+manager = person.department.manager
+
+<span class="good"># Good: Person 내부에서 처리하도록 위임</span>
+manager = person.get_manager()</code></pre></div>
+      <div class="ref-item"><div class="item-header"><span class="item-num">8.</span><span class="item-title">Remove Middle Man (중재자 제거하기)</span></div><pre><code><span class="bad"># Bad: Person 클래스가 단순히 전달만 하는 메서드로 가득 찬 경우</span>
+manager = person.get_manager()
+
+<span class="good"># Good: 다시 클라이언트가 직접 호출하게 함</span>
+manager = person.department.manager</code></pre></div>
+      <div class="ref-item"><div class="item-header"><span class="item-num">9.</span><span class="item-title">Substitute Algorithm (알고리즘 교체하기)</span></div><pre><code><span class="bad"># Bad</span>
+found = ""
+for p in people:
+    if p == "Don": found = "Don"
+
+<span class="good"># Good</span>
+found = "Don" if "Don" in people else ""</code></pre></div>
+    </details>
+
+    <!-- 3. 기능 이동 -->
+    <details>
+      <summary>
+        <span class="sum-num">03</span>
+        <span class="sum-title">기능 이동 (Moving Features)</span>
+        <span class="sum-count">9 techniques</span>
+        <span class="sum-arrow">›</span>
+      </summary>
+      <p class="group-desc">함수, 필드, 문장 등을 더 적절한 위치로 옮기는 기법들입니다.</p>
+      <div class="ref-item"><div class="item-header"><span class="item-num">1.</span><span class="item-title">Move Function (함수 옮기기)</span></div><pre><code><span class="bad"># Bad: A 클래스의 함수가 B 클래스의 데이터를 더 많이 씀</span>
+class AgentManager: def calc_efficiency(self, agent): ...
+
+<span class="good"># Good: 함수를 B 클래스로 이동</span>
+class Agent: def calc_efficiency(self): ...</code></pre></div>
+      <div class="ref-item"><div class="item-header"><span class="item-num">2.</span><span class="item-title">Move Field (필드 옮기기)</span></div><pre><code><span class="bad"># Bad: 할인율 필드가 Customer에 있음</span>
+class Customer: self.discount_rate = 0.1; self.plan = Plan()
+
+<span class="good"># Good: 할인율 필드를 요금제(Plan)로 이동</span>
+class Plan: self.discount_rate = 0.1</code></pre></div>
+      <div class="ref-item"><div class="item-header"><span class="item-num">3.</span><span class="item-title">Split Loop (반복문 쪼개기)</span></div><pre><code><span class="bad"># Bad: 한 루프에서 두 가지 일을 함</span>
+for a in agents:
+    avg_age += a.age
+    total_salary += a.salary
+
+<span class="good"># Good</span>
+avg_age = sum(a.age for a in agents)
+total_salary = sum(a.salary for a in agents)</code></pre></div>
+      <div class="ref-item"><div class="item-header"><span class="item-num">4.</span><span class="item-title">Replace Loop with Pipeline (반복문을 파이프라인으로 바꾸기)</span></div><pre><code><span class="bad"># Bad</span>
+names = []
+for a in agents:
+    if a.job == "PROD": names.append(a.name)
+
+<span class="good"># Good</span>
+names = [a.name for a in agents if a.job == "PROD"]</code></pre></div>
+      <div class="ref-item"><div class="item-header"><span class="item-num">5.</span><span class="item-title">Remove Dead Code (죽은 코드 제거하기)</span></div><pre><code><span class="bad"># Bad</span>
+if False: do_something()  # 절대 실행되지 않음
+
+<span class="good"># Good: 과감히 삭제 (Git에 기록이 남으므로 안전함)</span></code></pre></div>
+    </details>
+
+    <!-- 4. 데이터 -->
+    <details>
+      <summary>
+        <span class="sum-num">04</span>
+        <span class="sum-title">데이터 (Data)</span>
+        <span class="sum-count">6 techniques</span>
+        <span class="sum-arrow">›</span>
+      </summary>
+      <p class="group-desc">변수 분리, 필드 이름 변경, 파생 변수 처리, 매직 리터럴 교체 등 데이터 관련 기법들입니다.</p>
+      <div class="ref-item"><div class="item-header"><span class="item-num">1.</span><span class="item-title">Split Variable (변수 쪼개기)</span></div><pre><code><span class="bad"># Bad: temp 변수 하나를 여러 용도로 재사용</span>
+temp = 2 * (w + h); print(temp); temp = w * h
+
+<span class="good"># Good: 역할마다 변수 분리</span>
+perimeter = 2 * (w + h)
+area = w * h</code></pre></div>
+      <div class="ref-item"><div class="item-header"><span class="item-num">2.</span><span class="item-title">Replace Derived Variable with Query (파생 변수를 질의 함수로 바꾸기)</span></div><pre><code><span class="bad"># Bad</span>
+self.discounted_price = self.base_price - self.discount
+
+<span class="good"># Good: 변수로 저장하지 않고 필요할 때 계산</span>
+def get_discounted_price(self): return self.base_price - self.discount</code></pre></div>
+      <div class="ref-item"><div class="item-header"><span class="item-num">3.</span><span class="item-title">Replace Magic Literal (매직 리터럴 바꾸기)</span></div><pre><code><span class="bad"># Bad</span>
+if type == 1: pass
+
+<span class="good"># Good</span>
+TYPE_PRODUCTION = 1
+if type == TYPE_PRODUCTION: pass</code></pre></div>
+    </details>
+
+    <!-- 5. 조건부 로직 -->
+    <details>
+      <summary>
+        <span class="sum-num">05</span>
+        <span class="sum-title">조건부 로직 간소화 (Simplifying Conditional Logic)</span>
+        <span class="sum-count">7 techniques</span>
+        <span class="sum-arrow">›</span>
+      </summary>
+      <p class="group-desc">복잡한 조건문을 분해하고, 보호 구문과 다형성으로 가독성을 높이는 기법들입니다.</p>
+      <div class="ref-item"><div class="item-header"><span class="item-num">1.</span><span class="item-title">Decompose Conditional (조건문 분해하기)</span></div><pre><code><span class="bad"># Bad</span>
+if date < SUMMER_START or date > SUMMER_END: charge = base * rate
+
+<span class="good"># Good</span>
+if is_summer(date): charge = summer_charge()</code></pre></div>
+      <div class="ref-item"><div class="item-header"><span class="item-num">2.</span><span class="item-title">Replace Conditional With Guard Clauses (조건문을 보호 구문으로 바꾸기)</span></div><pre><code><span class="bad"># Bad</span>
+if not is_dead:
+    if not is_separated:
+        return normal_pay()
+
+<span class="good"># Good: Early Return 적용</span>
+if is_dead: return dead_pay()
+if is_separated: return separated_pay()
+return normal_pay()</code></pre></div>
+      <div class="ref-item"><div class="item-header"><span class="item-num">3.</span><span class="item-title">Replace Conditional With Polymorphism (조건문을 다형성으로 바꾸기)</span></div><pre><code><span class="bad"># Bad</span>
+if bird.type == "European": return "fast"
+elif bird.type == "African": return "slow"
+
+<span class="good"># Good</span>
+class European(Bird): def speed(self): return "fast"
+class African(Bird): def speed(self): return "slow"</code></pre></div>
+      <div class="ref-item"><div class="item-header"><span class="item-num">4.</span><span class="item-title">Replace Control Flag With Break (제어 플래그를 탈출문으로 바꾸기)</span></div><pre><code><span class="bad"># Bad</span>
+found = False
+for a in agents:
+    if a.id == target: found = True
+
+<span class="good"># Good</span>
+for a in agents:
+    if a.id == target: break  # 플래그 변수 없이 즉시 탈출</code></pre></div>
+    </details>
+
+    <!-- 6. API -->
+    <details>
+      <summary>
+        <span class="sum-num">06</span>
+        <span class="sum-title">API 연관 (API Related)</span>
+        <span class="sum-count">13 techniques</span>
+        <span class="sum-arrow">›</span>
+      </summary>
+      <p class="group-desc">함수 매개변수화, 세터 제거, 팩터리 함수, 예외 처리 등 API 설계와 관련된 기법들입니다.</p>
+      <div class="ref-item"><div class="item-header"><span class="item-num">1.</span><span class="item-title">Parameterize Function (함수 매개변수화하기)</span></div><pre><code><span class="bad"># Bad</span>
+def ten_percent_raise(person): person.salary *= 1.1
+def five_percent_raise(person): person.salary *= 1.05
+
+<span class="good"># Good</span>
+def raise_salary(person, factor): person.salary *= factor</code></pre></div>
+      <div class="ref-item"><div class="item-header"><span class="item-num">2.</span><span class="item-title">Remove Flag Argument (플래그 인수 제거하기)</span></div><pre><code><span class="bad"># Bad</span>
+def book_concert(customer, is_premium): pass
+
+<span class="good"># Good: 명시적인 함수로 분리</span>
+def book_premium_concert(customer): pass
+def book_normal_concert(customer): pass</code></pre></div>
+      <div class="ref-item"><div class="item-header"><span class="item-num">3.</span><span class="item-title">Replace Constructor With Factory Function (생성자를 팩터리 함수로 바꾸기)</span></div><pre><code><span class="bad"># Bad</span>
+agent = Agent(type_code)
+
+<span class="good"># Good: 객체 생성 로직 캡슐화</span>
+agent = create_agent(type_code)</code></pre></div>
+      <div class="ref-item"><div class="item-header"><span class="item-num">4.</span><span class="item-title">Replace Error Code with Exception (오류 코드를 예외로 바꾸기)</span></div><pre><code><span class="bad"># Bad</span>
+if error: return -1
+
+<span class="good"># Good</span>
+if error: raise ValueError("Data invalid")</code></pre></div>
+    </details>
+
+    <!-- 7. 상속 -->
+    <details>
+      <summary>
+        <span class="sum-num">07</span>
+        <span class="sum-title">상속 (Inheritance)</span>
+        <span class="sum-count">11 techniques</span>
+        <span class="sum-arrow">›</span>
+      </summary>
+      <p class="group-desc">메서드·필드 올리기/내리기, 슈퍼클래스 추출, 상속과 위임 전환 등 상속 계층을 정리하는 기법들입니다.</p>
+      <div class="ref-item"><div class="item-header"><span class="item-num">1.</span><span class="item-title">Pull Up / Push Down Method (메서드 올리기 / 내리기)</span></div><pre><code><span class="bad"># Bad: 하위 클래스(ProdAgent, MonAgent)에 동일한 start() 메서드 존재</span>
+
+<span class="good"># Good: 부모 클래스(BaseAgent)로 start() 메서드를 끌어올림 (Pull Up)</span></code></pre></div>
+      <div class="ref-item"><div class="item-header"><span class="item-num">2.</span><span class="item-title">Replace Type Code With Subclasses (타입 코드를 서브클래스로 바꾸기)</span></div><pre><code><span class="bad"># Bad</span>
+agent = Agent(type="PROD")
+
+<span class="good"># Good</span>
+agent = ProdAgent()</code></pre></div>
+      <div class="ref-item"><div class="item-header"><span class="item-num">3.</span><span class="item-title">Replace Subclass With Delegation (서브클래스를 위임으로 바꾸기)</span></div><pre><code><span class="bad"># Bad: 나이에 따른 상태 변화를 상속으로 풂 (LSP 위반 위험)</span>
+class YoungAgent(Agent): pass
+
+<span class="good"># Good: 나이/상태 객체를 속성으로 소유하게 함 (위임)</span>
+class Agent:
+    def __init__(self): self.age_state = YoungState()</code></pre></div>
+      <div class="ref-item"><div class="item-header"><span class="item-num">4.</span><span class="item-title">Replace Superclass With Delegation (슈퍼클래스를 위임으로 바꾸기)</span></div><pre><code><span class="bad"># Bad: 상속이 적절하지 않은데 코드 재사용을 위해 리스트를 상속받음</span>
+class Stack(list): pass
+
+<span class="good"># Good: 리스트를 상속받지 않고 속성으로 가짐</span>
+class Stack:
+    def __init__(self): self._storage = []</code></pre></div>
+    </details>
+
+  </div><!-- /accordion-group -->
+</div><!-- /page -->
+
+<footer>
+  <span>Refactoring Catalog · 개발 지식 저장소</span>
+  <span><a href="index.html" style="color:inherit;text-decoration:none;">← 메인으로 돌아가기</a></span>
+</footer>
+</body>
+</html>

@@ -1,0 +1,1154 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MAS 아키텍처 패턴</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&family=Pretendard:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #1a1814;
+    --ink-2: #3d3a34;
+    --ink-3: #7a7670;
+    --paper: #f5f2ec;
+    --paper-2: #ede9e1;
+    --paper-3: #e3ddd3;
+    --accent-purple: #5c48d3;
+    --accent-teal: #1a8f72;
+    --accent-amber: #c97c1a;
+    --accent-coral: #c94848;
+    --accent-blue: #2666c0;
+    --rule: #c8c2b8;
+    --gap: 1px solid var(--rule);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: 'Pretendard', 'Apple SD Gothic Neo', sans-serif;
+    font-weight: 400;
+    line-height: 1.7;
+    overflow-x: hidden;
+  }
+
+  /* ── HEADER ── */
+  header {
+    border-bottom: 3px solid var(--ink);
+    padding: 0 60px;
+    position: relative;
+  }
+
+  .header-eyebrow {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    padding: 16px 0 12px;
+    border-bottom: var(--gap);
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .header-main {
+    padding: 40px 0 36px;
+    display: grid;
+    grid-template-columns: 1fr 320px;
+    gap: 60px;
+    align-items: end;
+  }
+
+  h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(42px, 6vw, 72px);
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+  }
+
+  h1 em {
+    font-style: italic;
+    color: var(--accent-purple);
+  }
+
+  .header-meta {
+    font-size: 13px;
+    color: var(--ink-3);
+    line-height: 1.8;
+    border-left: var(--gap);
+    padding-left: 28px;
+  }
+
+  .header-meta strong {
+    display: block;
+    font-size: 15px;
+    color: var(--ink-2);
+    font-weight: 500;
+    margin-bottom: 8px;
+  }
+
+  /* ── NAV ── */
+  nav {
+    padding: 0 60px;
+    border-bottom: 3px solid var(--ink);
+    display: flex;
+    gap: 0;
+  }
+
+  nav a {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    text-decoration: none;
+    padding: 14px 20px;
+    border-right: var(--gap);
+    transition: color 0.2s, background 0.2s;
+  }
+
+  nav a:first-child { border-left: var(--gap); }
+
+  nav a:hover, nav a.active {
+    color: var(--ink);
+    background: var(--paper-2);
+  }
+
+  /* ── LAYOUT ── */
+  .page {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 0 60px;
+  }
+
+  /* ── INTRO BAND ── */
+  .intro-band {
+    padding: 60px 0 56px;
+    border-bottom: var(--gap);
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 0;
+  }
+
+  .intro-col {
+    padding: 0 40px 0 0;
+    border-right: var(--gap);
+    margin-right: 40px;
+  }
+
+  .intro-col:last-child {
+    border-right: none;
+    margin-right: 0;
+    padding-right: 0;
+  }
+
+  .intro-col .label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--accent-purple);
+    margin-bottom: 12px;
+  }
+
+  .intro-col p {
+    font-size: 14px;
+    color: var(--ink-2);
+    line-height: 1.75;
+  }
+
+  /* ── SECTION HEADER ── */
+  .section-header {
+    padding: 52px 0 36px;
+    display: flex;
+    align-items: baseline;
+    gap: 20px;
+    border-bottom: 2px solid var(--ink);
+  }
+
+  .section-num {
+    font-family: 'DM Serif Display', serif;
+    font-size: 80px;
+    line-height: 1;
+    color: var(--paper-3);
+    letter-spacing: -0.04em;
+    flex-shrink: 0;
+  }
+
+  .section-title-wrap h2 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 36px;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+  }
+
+  .section-title-wrap p {
+    font-size: 13px;
+    color: var(--ink-3);
+    margin-top: 6px;
+  }
+
+  /* ── PATTERN CARDS ── */
+  .pattern-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0;
+    border-bottom: var(--gap);
+  }
+
+  .pattern-card {
+    padding: 40px;
+    border-right: var(--gap);
+    border-bottom: var(--gap);
+    position: relative;
+    transition: background 0.25s;
+  }
+
+  .pattern-card:hover { background: var(--paper-2); }
+  .pattern-card:nth-child(even) { border-right: none; }
+
+  .pattern-tag {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    border-radius: 2px;
+    display: inline-block;
+    margin-bottom: 18px;
+    font-weight: 500;
+  }
+
+  .tag-purple { background: #ede9fc; color: var(--accent-purple); }
+  .tag-teal   { background: #e2f4ef; color: var(--accent-teal); }
+  .tag-amber  { background: #fdf2e2; color: var(--accent-amber); }
+  .tag-coral  { background: #fce9e9; color: var(--accent-coral); }
+  .tag-blue   { background: #e6eefa; color: var(--accent-blue); }
+
+  .pattern-card h3 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 26px;
+    letter-spacing: -0.01em;
+    margin-bottom: 10px;
+  }
+
+  .pattern-card .subtitle {
+    font-size: 13px;
+    color: var(--ink-3);
+    font-style: italic;
+    margin-bottom: 20px;
+  }
+
+  .pattern-card p {
+    font-size: 14px;
+    color: var(--ink-2);
+    line-height: 1.75;
+    margin-bottom: 20px;
+  }
+
+  /* Diagram inside card */
+  .diagram-wrap {
+    background: var(--paper-3);
+    border-radius: 4px;
+    padding: 24px;
+    margin: 20px 0;
+  }
+
+  .diagram-wrap svg {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+
+  .pros-cons {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-top: 16px;
+  }
+
+  .pros, .cons {
+    font-size: 12px;
+    line-height: 1.7;
+  }
+
+  .pros .head { color: var(--accent-teal); font-weight: 500; font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 6px; }
+  .cons .head { color: var(--accent-coral); font-weight: 500; font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 6px; }
+
+  .pros li, .cons li {
+    list-style: none;
+    padding-left: 14px;
+    position: relative;
+    color: var(--ink-2);
+    margin-bottom: 3px;
+  }
+
+  .pros li::before { content: '+'; position: absolute; left: 0; color: var(--accent-teal); font-weight: 600; }
+  .cons li::before { content: '−'; position: absolute; left: 0; color: var(--accent-coral); font-weight: 600; }
+
+  /* ── TOPOLOGY SECTION (3 col) ── */
+  .topology-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 0;
+    border-bottom: var(--gap);
+  }
+
+  .topo-card {
+    padding: 36px 32px;
+    border-right: var(--gap);
+  }
+
+  .topo-card:last-child { border-right: none; }
+
+  .topo-card h3 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 22px;
+    margin-bottom: 6px;
+    margin-top: 14px;
+  }
+
+  .topo-card .subtitle {
+    font-size: 12px;
+    color: var(--ink-3);
+    font-style: italic;
+    margin-bottom: 16px;
+  }
+
+  .topo-card p {
+    font-size: 13px;
+    color: var(--ink-2);
+    line-height: 1.75;
+    margin-bottom: 14px;
+  }
+
+  .use-case-badge {
+    display: inline-block;
+    background: var(--paper-3);
+    border: var(--gap);
+    border-radius: 2px;
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    padding: 3px 8px;
+    color: var(--ink-3);
+    margin: 2px 2px 2px 0;
+  }
+
+  /* ── COMMUNICATION SECTION ── */
+  .comm-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 0;
+    border-bottom: var(--gap);
+    margin-bottom: 0;
+  }
+
+  .comm-card {
+    padding: 36px 32px;
+    border-right: var(--gap);
+  }
+
+  .comm-card:last-child { border-right: none; }
+
+  .comm-card h3 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 20px;
+    margin-bottom: 6px;
+    margin-top: 12px;
+  }
+
+  .comm-card p {
+    font-size: 13px;
+    color: var(--ink-2);
+    line-height: 1.75;
+  }
+
+  /* ── MEMORY ROW ── */
+  .memory-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0;
+    border-bottom: var(--gap);
+  }
+
+  .memory-cell {
+    padding: 28px 32px;
+    border-right: var(--gap);
+  }
+
+  .memory-cell:last-child { border-right: none; }
+
+  .memory-cell .mem-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    margin-bottom: 8px;
+  }
+
+  .memory-cell h4 {
+    font-size: 15px;
+    font-weight: 600;
+    margin-bottom: 6px;
+    color: var(--ink);
+  }
+
+  .memory-cell p {
+    font-size: 12px;
+    color: var(--ink-3);
+    line-height: 1.65;
+  }
+
+  /* ── SELECTION TABLE ── */
+  .selection-section {
+    padding: 52px 0 60px;
+  }
+
+  .selection-section h2 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 28px;
+    margin-bottom: 28px;
+    padding-bottom: 16px;
+    border-bottom: 2px solid var(--ink);
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+  }
+
+  thead tr {
+    border-bottom: 2px solid var(--ink);
+  }
+
+  thead th {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    padding: 12px 16px;
+    text-align: left;
+    font-weight: 400;
+  }
+
+  tbody tr {
+    border-bottom: var(--gap);
+    transition: background 0.15s;
+  }
+
+  tbody tr:hover { background: var(--paper-2); }
+
+  tbody td {
+    padding: 14px 16px;
+    color: var(--ink-2);
+    vertical-align: middle;
+  }
+
+  tbody td:first-child {
+    color: var(--ink);
+    font-weight: 500;
+  }
+
+  .badge {
+    display: inline-block;
+    padding: 3px 9px;
+    border-radius: 2px;
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    font-weight: 500;
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    border-top: 3px solid var(--ink);
+    padding: 24px 60px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--ink-3);
+    letter-spacing: 0.08em;
+  }
+
+  /* ── SVG DIAGRAM STYLES ── */
+  .d-box { fill: var(--paper); stroke: var(--rule); stroke-width: 1; }
+  .d-box-purple { fill: #ede9fc; stroke: var(--accent-purple); stroke-width: 1; }
+  .d-box-teal   { fill: #e2f4ef; stroke: var(--accent-teal);   stroke-width: 1; }
+  .d-box-amber  { fill: #fdf2e2; stroke: var(--accent-amber);  stroke-width: 1; }
+  .d-box-coral  { fill: #fce9e9; stroke: var(--accent-coral);  stroke-width: 1; }
+  .d-box-blue   { fill: #e6eefa; stroke: var(--accent-blue);   stroke-width: 1; }
+  .d-box-gray   { fill: var(--paper-3); stroke: var(--rule);   stroke-width: 1; }
+  .d-text       { font-family: 'Pretendard', sans-serif; font-size: 11px; fill: var(--ink-2); }
+  .d-text-sm    { font-family: 'Pretendard', sans-serif; font-size: 9px; fill: var(--ink-3); }
+  .d-text-bold  { font-family: 'Pretendard', sans-serif; font-size: 11px; font-weight: 600; fill: var(--ink); }
+  .d-arrow      { stroke: var(--ink-3); stroke-width: 1; fill: none; }
+  .d-arrow-dash { stroke: var(--ink-3); stroke-width: 1; fill: none; stroke-dasharray: 3 2; }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .pattern-card, .topo-card, .comm-card, .memory-cell {
+    animation: fadeUp 0.5s ease both;
+  }
+
+  .pattern-card:nth-child(1) { animation-delay: 0.05s; }
+  .pattern-card:nth-child(2) { animation-delay: 0.10s; }
+  .pattern-card:nth-child(3) { animation-delay: 0.15s; }
+  .pattern-card:nth-child(4) { animation-delay: 0.20s; }
+
+  .topo-card:nth-child(1) { animation-delay: 0.05s; }
+  .topo-card:nth-child(2) { animation-delay: 0.12s; }
+  .topo-card:nth-child(3) { animation-delay: 0.19s; }
+
+  @media (max-width: 900px) {
+    .page { padding: 0 24px; }
+    header { padding: 0 24px; }
+    nav { padding: 0 24px; flex-wrap: wrap; }
+    footer { padding: 20px 24px; flex-direction: column; gap: 8px; }
+    .header-main { grid-template-columns: 1fr; }
+    .header-meta { border-left: none; border-top: var(--gap); padding-left: 0; padding-top: 20px; }
+    .intro-band { grid-template-columns: 1fr; gap: 24px; }
+    .intro-col { border-right: none; padding-right: 0; border-bottom: var(--gap); padding-bottom: 24px; }
+    .pattern-grid { grid-template-columns: 1fr; }
+    .pattern-card { border-right: none; }
+    .topology-grid, .comm-grid, .memory-row { grid-template-columns: 1fr; }
+    .topo-card, .comm-card, .memory-cell { border-right: none; border-bottom: var(--gap); }
+    .pros-cons { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-eyebrow">
+    <span>Technical Reference · Multi-Agent System</span>
+    <span>Architecture Patterns</span>
+  </div>
+  <div class="header-main page" style="padding-left:0; padding-right:0;">
+    <div>
+      <h1>MAS<br><em>아키텍처</em><br>패턴</h1>
+    </div>
+    <div class="header-meta">
+      <strong>Multi-Agent System Architecture</strong>
+      에이전트 간 협업, 통신, 메모리 구조를 설계하기 위한
+      핵심 아키텍처 패턴을 정리합니다.
+      오케스트레이션 방식, 토폴로지 구조,
+      통신 및 메모리 패턴의 세 가지 축을 기준으로 분류합니다.
+    </div>
+  </div>
+</header>
+
+<nav>
+  <a href="#orchestration" class="active">01 · 오케스트레이션</a>
+  <a href="#topology">02 · 토폴로지</a>
+  <a href="#communication">03 · 통신</a>
+  <a href="#memory">04 · 메모리</a>
+  <a href="#guide">05 · 선택 가이드</a>
+</nav>
+
+<div class="page">
+
+  <!-- INTRO -->
+  <div class="intro-band">
+    <div class="intro-col">
+      <div class="label">개요</div>
+      <p>MAS는 복수의 AI 에이전트가 협력하여 복잡한 태스크를 수행하는 시스템입니다. 단일 에이전트의 컨텍스트 한계를 극복하고, 전문화된 에이전트 간 분업을 통해 더 높은 품질의 결과를 달성합니다.</p>
+    </div>
+    <div class="intro-col">
+      <div class="label">세 가지 설계 축</div>
+      <p><strong>오케스트레이션</strong>은 누가 태스크를 지시하는가를 결정합니다. <strong>토폴로지</strong>는 에이전트들이 어떻게 연결되는가를 정의합니다. <strong>통신/메모리</strong>는 에이전트 간 정보를 어떻게 교환하고 저장하는가를 다룹니다.</p>
+    </div>
+    <div class="intro-col">
+      <div class="label">실전 적용 원칙</div>
+      <p>실제 프로덕션 MAS는 이 패턴들을 조합해서 사용합니다. Orchestrator가 상위에서 태스크를 분해하고, Pool 방식으로 병렬 실행하며, Pub-Sub으로 상태 변화를 브로드캐스트하는 혼합 구조가 일반적입니다.</p>
+    </div>
+  </div>
+
+  <!-- SECTION 1: ORCHESTRATION -->
+  <div id="orchestration" class="section-header">
+    <div class="section-num">01</div>
+    <div class="section-title-wrap">
+      <h2>오케스트레이션 패턴</h2>
+      <p>태스크 지시 권한이 어디에 있는가 — 중앙 집중형 vs 분산 협업형</p>
+    </div>
+  </div>
+
+  <div class="pattern-grid">
+
+    <!-- Orchestrator -->
+    <div class="pattern-card">
+      <span class="pattern-tag tag-purple">Orchestrator Pattern</span>
+      <h3>Orchestrator<br>(중앙 집중형)</h3>
+      <p class="subtitle">하나의 오케스트레이터가 전체 워크플로를 기획하고 서브에이전트에게 위임</p>
+      <p>중앙의 Orchestrator Agent가 전체 태스크를 분해하여 각 서브에이전트에게 위임하고, 결과를 수집·집계합니다. 제어 흐름이 명확하고 디버깅이 쉬운 반면, 오케스트레이터 자체가 병목이 될 수 있습니다.</p>
+
+      <div class="diagram-wrap">
+        <svg viewBox="0 0 400 200" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <marker id="ah1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+              <path d="M2 2L8 5L2 8" fill="none" stroke="#7a7670" stroke-width="1.5"/>
+            </marker>
+          </defs>
+          <!-- Orchestrator -->
+          <rect x="130" y="10" width="140" height="44" rx="4" class="d-box-purple"/>
+          <text x="200" y="28" text-anchor="middle" class="d-text-bold">Orchestrator</text>
+          <text x="200" y="44" text-anchor="middle" class="d-text-sm">계획 · 위임 · 집계</text>
+          <!-- Agents -->
+          <rect x="20" y="110" width="90" height="36" rx="4" class="d-box-teal"/>
+          <text x="65" y="124" text-anchor="middle" class="d-text-bold">Agent A</text>
+          <text x="65" y="138" text-anchor="middle" class="d-text-sm">검색</text>
+
+          <rect x="155" y="110" width="90" height="36" rx="4" class="d-box-teal"/>
+          <text x="200" y="124" text-anchor="middle" class="d-text-bold">Agent B</text>
+          <text x="200" y="138" text-anchor="middle" class="d-text-sm">분석</text>
+
+          <rect x="290" y="110" width="90" height="36" rx="4" class="d-box-teal"/>
+          <text x="335" y="124" text-anchor="middle" class="d-text-bold">Agent C</text>
+          <text x="335" y="138" text-anchor="middle" class="d-text-sm">생성</text>
+
+          <!-- Arrows down -->
+          <line x1="170" y1="54" x2="80" y2="110" class="d-arrow" marker-end="url(#ah1)"/>
+          <line x1="200" y1="54" x2="200" y2="110" class="d-arrow" marker-end="url(#ah1)"/>
+          <line x1="230" y1="54" x2="320" y2="110" class="d-arrow" marker-end="url(#ah1)"/>
+
+          <!-- Result -->
+          <rect x="130" y="168" width="140" height="28" rx="4" class="d-box-gray"/>
+          <text x="200" y="186" text-anchor="middle" class="d-text-sm">결과 집계 → 최종 출력</text>
+
+          <!-- Arrows up dashed -->
+          <line x1="80" y1="146" x2="155" y2="168" class="d-arrow-dash" marker-end="url(#ah1)"/>
+          <line x1="200" y1="146" x2="200" y2="168" class="d-arrow-dash" marker-end="url(#ah1)"/>
+          <line x1="320" y1="146" x2="245" y2="168" class="d-arrow-dash" marker-end="url(#ah1)"/>
+        </svg>
+      </div>
+
+      <div class="pros-cons">
+        <div class="pros">
+          <div class="head">장점</div>
+          <ul>
+            <li>명확한 제어 흐름</li>
+            <li>디버깅·추적 용이</li>
+            <li>태스크 분해 자동화</li>
+          </ul>
+        </div>
+        <div class="cons">
+          <div class="head">단점</div>
+          <ul>
+            <li>오케스트레이터 병목</li>
+            <li>단일 실패 지점</li>
+            <li>확장성 한계</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Peer-to-Peer -->
+    <div class="pattern-card">
+      <span class="pattern-tag tag-coral">Peer-to-Peer Pattern</span>
+      <h3>Peer-to-Peer<br>(분산 협업형)</h3>
+      <p class="subtitle">에이전트들이 수평적으로 직접 통신하며 협력</p>
+      <p>별도의 중앙 조정자 없이 에이전트들이 직접 메시지를 교환하며 협업합니다. 각 에이전트가 자신의 도메인에서 의사결정을 내리므로 유연하지만, 에이전트 수가 늘수록 조율 복잡도가 급증합니다.</p>
+
+      <div class="diagram-wrap">
+        <svg viewBox="0 0 400 200" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <marker id="ah2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+              <path d="M2 2L8 5L2 8" fill="none" stroke="#7a7670" stroke-width="1.5"/>
+            </marker>
+          </defs>
+          <rect x="155" y="10"  width="90" height="36" rx="4" class="d-box-coral"/>
+          <text x="200" y="28" text-anchor="middle" class="d-text-bold">Agent 1</text>
+
+          <rect x="290" y="70"  width="90" height="36" rx="4" class="d-box-coral"/>
+          <text x="335" y="88" text-anchor="middle" class="d-text-bold">Agent 2</text>
+
+          <rect x="220" y="148" width="90" height="36" rx="4" class="d-box-coral"/>
+          <text x="265" y="166" text-anchor="middle" class="d-text-bold">Agent 3</text>
+
+          <rect x="90"  y="148" width="90" height="36" rx="4" class="d-box-coral"/>
+          <text x="135" y="166" text-anchor="middle" class="d-text-bold">Agent 4</text>
+
+          <rect x="20"  y="70"  width="90" height="36" rx="4" class="d-box-coral"/>
+          <text x="65"  y="88" text-anchor="middle" class="d-text-bold">Agent 5</text>
+
+          <!-- Bidirectional connections -->
+          <line x1="200" y1="46"  x2="310" y2="70"  class="d-arrow" marker-end="url(#ah2)"/>
+          <line x1="335" y1="106" x2="288" y2="148" class="d-arrow" marker-end="url(#ah2)"/>
+          <line x1="220" y1="166" x2="180" y2="166" class="d-arrow" marker-end="url(#ah2)"/>
+          <line x1="110" y1="148" x2="85"  y2="106" class="d-arrow" marker-end="url(#ah2)"/>
+          <line x1="110" y1="70"  x2="180" y2="46"  class="d-arrow" marker-end="url(#ah2)"/>
+          <!-- Diagonal -->
+          <line x1="155" y1="28"  x2="90"  y2="70"  class="d-arrow-dash" marker-end="url(#ah2)"/>
+          <line x1="310" y1="88"  x2="220" y2="148" class="d-arrow-dash" marker-end="url(#ah2)"/>
+        </svg>
+      </div>
+
+      <div class="pros-cons">
+        <div class="pros">
+          <div class="head">장점</div>
+          <ul>
+            <li>유연한 협업 구조</li>
+            <li>단일 실패 지점 없음</li>
+            <li>동적 역할 조정</li>
+          </ul>
+        </div>
+        <div class="cons">
+          <div class="head">단점</div>
+          <ul>
+            <li>조율 복잡도 증가</li>
+            <li>디버깅 어려움</li>
+            <li>무한 루프 위험</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Supervisor -->
+    <div class="pattern-card">
+      <span class="pattern-tag tag-blue">Supervisor Pattern</span>
+      <h3>Supervisor<br>(감독-검토형)</h3>
+      <p class="subtitle">Supervisor가 워커 에이전트의 결과를 검토·수정하는 구조</p>
+      <p>Worker 에이전트들이 태스크를 수행하고, Supervisor 에이전트가 결과를 검토하여 기준 미달 시 재수행을 요청합니다. 품질 보장이 중요한 시나리오에 적합하며, Reflection 패턴과 함께 사용됩니다.</p>
+
+      <div class="diagram-wrap">
+        <svg viewBox="0 0 400 200" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <marker id="ah3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+              <path d="M2 2L8 5L2 8" fill="none" stroke="#7a7670" stroke-width="1.5"/>
+            </marker>
+          </defs>
+          <rect x="240" y="10" width="130" height="44" rx="4" class="d-box-blue"/>
+          <text x="305" y="28" text-anchor="middle" class="d-text-bold">Supervisor</text>
+          <text x="305" y="44" text-anchor="middle" class="d-text-sm">검토 · 피드백 · 승인</text>
+
+          <rect x="30" y="80" width="120" height="40" rx="4" class="d-box-gray"/>
+          <text x="90" y="98" text-anchor="middle" class="d-text-bold">Worker 1</text>
+          <text x="90" y="112" text-anchor="middle" class="d-text-sm">초안 작성</text>
+
+          <rect x="170" y="80" width="120" height="40" rx="4" class="d-box-gray"/>
+          <text x="230" y="98" text-anchor="middle" class="d-text-bold">Worker 2</text>
+          <text x="230" y="112" text-anchor="middle" class="d-text-sm">데이터 분석</text>
+
+          <!-- Arrows worker -> supervisor -->
+          <line x1="100" y1="80"  x2="260" y2="54"  class="d-arrow" marker-end="url(#ah3)"/>
+          <line x1="240" y1="84"  x2="280" y2="54"  class="d-arrow" marker-end="url(#ah3)"/>
+
+          <!-- Feedback arrows (dashed) -->
+          <line x1="270" y1="54"  x2="120" y2="80"  class="d-arrow-dash" marker-end="url(#ah3)"/>
+
+          <!-- Approved output -->
+          <rect x="240" y="148" width="130" height="36" rx="4" class="d-box-teal"/>
+          <text x="305" y="164" text-anchor="middle" class="d-text-bold">승인된 결과</text>
+          <text x="305" y="178" text-anchor="middle" class="d-text-sm">최종 출력</text>
+          <line x1="305" y1="54"  x2="305" y2="148" class="d-arrow" marker-end="url(#ah3)"/>
+
+          <!-- Feedback label -->
+          <text x="148" y="64" text-anchor="middle" class="d-text-sm" fill="#c97c1a">재작성 요청</text>
+        </svg>
+      </div>
+
+      <div class="pros-cons">
+        <div class="pros">
+          <div class="head">장점</div>
+          <ul>
+            <li>품질 보장 가능</li>
+            <li>반복 개선 루프</li>
+            <li>할루시네이션 감소</li>
+          </ul>
+        </div>
+        <div class="cons">
+          <div class="head">단점</div>
+          <ul>
+            <li>처리 지연 증가</li>
+            <li>무한 루프 위험</li>
+            <li>토큰 비용 증가</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Handoff -->
+    <div class="pattern-card">
+      <span class="pattern-tag tag-amber">Handoff Pattern</span>
+      <h3>Handoff<br>(맥락 이전형)</h3>
+      <p class="subtitle">에이전트가 다음 에이전트에게 컨텍스트와 제어권을 이전</p>
+      <p>한 에이전트가 자신의 역할을 마치면 결과와 컨텍스트를 다음 에이전트에게 넘겨 연속적으로 작업을 이어갑니다. 에이전트마다 전문 역할이 뚜렷하고, 순차적 처리가 자연스러운 워크플로에 적합합니다.</p>
+
+      <div class="diagram-wrap">
+        <svg viewBox="0 0 400 120" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <marker id="ah4" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+              <path d="M2 2L8 5L2 8" fill="none" stroke="#7a7670" stroke-width="1.5"/>
+            </marker>
+          </defs>
+          <rect x="10"  y="32" width="90" height="40" rx="4" class="d-box-blue"/>
+          <text x="55"  y="50" text-anchor="middle" class="d-text-bold">Planner</text>
+          <text x="55"  y="64" text-anchor="middle" class="d-text-sm">계획 수립</text>
+
+          <rect x="130" y="32" width="90" height="40" rx="4" class="d-box-teal"/>
+          <text x="175" y="50" text-anchor="middle" class="d-text-bold">Researcher</text>
+          <text x="175" y="64" text-anchor="middle" class="d-text-sm">정보 수집</text>
+
+          <rect x="260" y="32" width="90" height="40" rx="4" class="d-box-amber"/>
+          <text x="305" y="50" text-anchor="middle" class="d-text-bold">Writer</text>
+          <text x="305" y="64" text-anchor="middle" class="d-text-sm">결과 생성</text>
+
+          <line x1="100" y1="52" x2="130" y2="52" class="d-arrow" marker-end="url(#ah4)"/>
+          <line x1="220" y1="52" x2="260" y2="52" class="d-arrow" marker-end="url(#ah4)"/>
+
+          <text x="115" y="44" text-anchor="middle" class="d-text-sm" fill="#5c48d3">ctx</text>
+          <text x="240" y="44" text-anchor="middle" class="d-text-sm" fill="#5c48d3">ctx</text>
+        </svg>
+      </div>
+
+      <div class="pros-cons">
+        <div class="pros">
+          <div class="head">장점</div>
+          <ul>
+            <li>역할 전문화</li>
+            <li>컨텍스트 유지</li>
+            <li>구현 단순</li>
+          </ul>
+        </div>
+        <div class="cons">
+          <div class="head">단점</div>
+          <ul>
+            <li>앞 단계 실패 전파</li>
+            <li>병렬화 불가</li>
+            <li>맥락 손실 가능</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /pattern-grid -->
+
+
+  <!-- SECTION 2: TOPOLOGY -->
+  <div id="topology" class="section-header">
+    <div class="section-num">02</div>
+    <div class="section-title-wrap">
+      <h2>토폴로지 패턴</h2>
+      <p>에이전트들을 어떻게 연결하는가 — 구조가 성능과 확장성을 결정</p>
+    </div>
+  </div>
+
+  <div class="topology-grid">
+
+    <div class="topo-card">
+      <span class="pattern-tag tag-blue">Sequential</span>
+      <h3>Pipeline</h3>
+      <p class="subtitle">순차 파이프라인</p>
+      <div class="diagram-wrap">
+        <svg viewBox="0 0 220 160" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <marker id="ahp" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+              <path d="M2 2L8 5L2 8" fill="none" stroke="#7a7670" stroke-width="1.5"/>
+            </marker>
+          </defs>
+          <rect x="50" y="8"   width="120" height="28" rx="4" class="d-box-blue"/>
+          <text x="110" y="26" text-anchor="middle" class="d-text-bold">Planner</text>
+          <line x1="110" y1="36"  x2="110" y2="48"  class="d-arrow" marker-end="url(#ahp)"/>
+          <rect x="50" y="48"  width="120" height="28" rx="4" class="d-box-teal"/>
+          <text x="110" y="66" text-anchor="middle" class="d-text-bold">Researcher</text>
+          <line x1="110" y1="76"  x2="110" y2="88"  class="d-arrow" marker-end="url(#ahp)"/>
+          <rect x="50" y="88"  width="120" height="28" rx="4" class="d-box-amber"/>
+          <text x="110" y="106" text-anchor="middle" class="d-text-bold">Writer</text>
+          <line x1="110" y1="116" x2="110" y2="128" class="d-arrow" marker-end="url(#ahp)"/>
+          <rect x="50" y="128" width="120" height="28" rx="4" class="d-box-coral"/>
+          <text x="110" y="146" text-anchor="middle" class="d-text-bold">Reviewer</text>
+        </svg>
+      </div>
+      <p>에이전트가 고정된 순서로 결과를 넘겨받아 처리합니다. 각 단계의 책임이 명확하고 구현이 단순합니다.</p>
+      <div>
+        <span class="use-case-badge">문서 작성</span>
+        <span class="use-case-badge">데이터 ETL</span>
+        <span class="use-case-badge">보고서 생성</span>
+      </div>
+    </div>
+
+    <div class="topo-card">
+      <span class="pattern-tag tag-purple">Hierarchical</span>
+      <h3>Tree Hierarchy</h3>
+      <p class="subtitle">계층 트리형</p>
+      <div class="diagram-wrap">
+        <svg viewBox="0 0 220 180" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <marker id="aht" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+              <path d="M2 2L8 5L2 8" fill="none" stroke="#7a7670" stroke-width="1.5"/>
+            </marker>
+          </defs>
+          <rect x="60" y="8" width="100" height="32" rx="4" class="d-box-purple"/>
+          <text x="110" y="24" text-anchor="middle" class="d-text-bold">Root</text>
+          <text x="110" y="36" text-anchor="middle" class="d-text-sm">최상위 계획</text>
+
+          <rect x="20" y="78" width="80" height="32" rx="4" class="d-box-teal"/>
+          <text x="60" y="94" text-anchor="middle" class="d-text-bold">Sub-A</text>
+          <text x="60" y="106" text-anchor="middle" class="d-text-sm">도메인 1</text>
+
+          <rect x="120" y="78" width="80" height="32" rx="4" class="d-box-teal"/>
+          <text x="160" y="94" text-anchor="middle" class="d-text-bold">Sub-B</text>
+          <text x="160" y="106" text-anchor="middle" class="d-text-sm">도메인 2</text>
+
+          <line x1="90"  y1="40" x2="65"  y2="78" class="d-arrow" marker-end="url(#aht)"/>
+          <line x1="130" y1="40" x2="155" y2="78" class="d-arrow" marker-end="url(#aht)"/>
+
+          <rect x="5"   y="148" width="60" height="26" rx="4" class="d-box-gray"/>
+          <text x="35"  y="164" text-anchor="middle" class="d-text-sm">Worker 1</text>
+          <rect x="75"  y="148" width="60" height="26" rx="4" class="d-box-gray"/>
+          <text x="105" y="164" text-anchor="middle" class="d-text-sm">Worker 2</text>
+          <rect x="145" y="148" width="60" height="26" rx="4" class="d-box-gray"/>
+          <text x="175" y="164" text-anchor="middle" class="d-text-sm">Worker 3</text>
+
+          <line x1="50"  y1="110" x2="35"  y2="148" class="d-arrow" marker-end="url(#aht)"/>
+          <line x1="70"  y1="110" x2="105" y2="148" class="d-arrow" marker-end="url(#aht)"/>
+          <line x1="160" y1="110" x2="175" y2="148" class="d-arrow" marker-end="url(#aht)"/>
+        </svg>
+      </div>
+      <p>루트 에이전트가 중간 관리자를 두고, 그 아래 워커가 실제 작업을 수행합니다. 복잡한 태스크를 재귀적으로 분해할 수 있습니다.</p>
+      <div>
+        <span class="use-case-badge">대규모 프로젝트</span>
+        <span class="use-case-badge">멀티스텝 연구</span>
+        <span class="use-case-badge">코드 생성</span>
+      </div>
+    </div>
+
+    <div class="topo-card">
+      <span class="pattern-tag tag-amber">Parallel</span>
+      <h3>Worker Pool</h3>
+      <p class="subtitle">작업 큐 풀형</p>
+      <div class="diagram-wrap">
+        <svg viewBox="0 0 220 180" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <marker id="ahw" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+              <path d="M2 2L8 5L2 8" fill="none" stroke="#7a7670" stroke-width="1.5"/>
+            </marker>
+          </defs>
+          <rect x="40" y="8" width="140" height="32" rx="4" class="d-box-amber"/>
+          <text x="110" y="24" text-anchor="middle" class="d-text-bold">Task Queue</text>
+          <text x="110" y="36" text-anchor="middle" class="d-text-sm">작업 목록</text>
+
+          <rect x="10"  y="76" width="88" height="32" rx="4" class="d-box-coral"/>
+          <text x="54"  y="92" text-anchor="middle" class="d-text-bold">Worker 1</text>
+          <text x="54"  y="104" text-anchor="middle" class="d-text-sm">처리중</text>
+
+          <rect x="122" y="76" width="88" height="32" rx="4" class="d-box-coral"/>
+          <text x="166" y="92" text-anchor="middle" class="d-text-bold">Worker 2</text>
+          <text x="166" y="104" text-anchor="middle" class="d-text-sm">유휴</text>
+
+          <rect x="10"  y="120" width="88" height="32" rx="4" class="d-box-coral"/>
+          <text x="54"  y="136" text-anchor="middle" class="d-text-bold">Worker 3</text>
+          <text x="54"  y="148" text-anchor="middle" class="d-text-sm">처리중</text>
+
+          <rect x="122" y="120" width="88" height="32" rx="4" class="d-box-coral"/>
+          <text x="166" y="136" text-anchor="middle" class="d-text-bold">Worker 4</text>
+          <text x="166" y="148" text-anchor="middle" class="d-text-sm">유휴</text>
+
+          <line x1="80"  y1="40" x2="54"  y2="76" class="d-arrow" marker-end="url(#ahw)"/>
+          <line x1="140" y1="40" x2="166" y2="76" class="d-arrow" marker-end="url(#ahw)"/>
+        </svg>
+      </div>
+      <p>작업을 큐에 넣고 유휴 워커가 가져가 병렬 처리합니다. 처리량이 높고 스케일아웃이 쉬운 구조입니다.</p>
+      <div>
+        <span class="use-case-badge">대용량 처리</span>
+        <span class="use-case-badge">독립 태스크</span>
+        <span class="use-case-badge">병렬 평가</span>
+      </div>
+    </div>
+
+  </div><!-- /topology-grid -->
+
+
+  <!-- SECTION 3: COMMUNICATION -->
+  <div id="communication" class="section-header">
+    <div class="section-num">03</div>
+    <div class="section-title-wrap">
+      <h2>통신 패턴</h2>
+      <p>에이전트 간 메시지를 어떻게 교환하는가</p>
+    </div>
+  </div>
+
+  <div class="comm-grid">
+
+    <div class="comm-card">
+      <span class="pattern-tag tag-blue">Direct</span>
+      <h3>직접 메시지</h3>
+      <p>에이전트 A가 에이전트 B를 직접 호출하여 메시지를 전달합니다. 구현이 단순하고 지연이 낮지만, 에이전트 간 강한 결합이 생기고 수신자 주소를 미리 알아야 합니다.</p>
+      <div class="diagram-wrap" style="padding: 14px 20px;">
+        <svg viewBox="0 0 260 50" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <marker id="ahd" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+              <path d="M2 2L8 5L2 8" fill="none" stroke="#7a7670" stroke-width="1.5"/>
+            </marker>
+          </defs>
+          <rect x="10"  y="8" width="80" height="32" rx="4" class="d-box-blue"/>
+          <text x="50"  y="28" text-anchor="middle" class="d-text-bold">Agent A</text>
+          <line x1="90" y1="24" x2="170" y2="24" class="d-arrow" marker-end="url(#ahd)"/>
+          <text x="130" y="18" text-anchor="middle" class="d-text-sm">message</text>
+          <rect x="170" y="8" width="80" height="32" rx="4" class="d-box-blue"/>
+          <text x="210" y="28" text-anchor="middle" class="d-text-bold">Agent B</text>
+        </svg>
+      </div>
+    </div>
+
+    <div class="comm-card">
+      <span class="pattern-tag tag-amber">Event-Driven</span>
+      <h3>Pub-Sub</h3>
+      <p>발행자(Publisher)가 이벤트를 버스에 발행하고, 관심 있는 구독자(Subscriber)들이 수신합니다. 에이전트 간 결합도가 낮아 확장이 쉽고 동적 참여가 가능합니다.</p>
+      <div class="diagram-wrap" style="padding: 14px 20px;">
+        <svg viewBox="0 0 300 70" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <marker id="ahps" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+              <path d="M2 2L8 5L2 8" fill="none" stroke="#7a7670" stroke-width="1.5"/>
+            </marker>
+          </defs>
+          <rect x="5"   y="20" width="70" height="28" rx="4" class="d-box-coral"/>
+          <text x="40"  y="38" text-anchor="middle" class="d-text-bold">Publisher</text>
+          <rect x="110" y="20" width="70" height="28" rx="4" class="d-box-amber"/>
+          <text x="145" y="38" text-anchor="middle" class="d-text-bold">Event Bus</text>
+          <rect x="218" y="6"  width="70" height="24" rx="4" class="d-box-teal"/>
+          <text x="253" y="22" text-anchor="middle" class="d-text-sm">Subscriber 1</text>
+          <rect x="218" y="38" width="70" height="24" rx="4" class="d-box-teal"/>
+          <text x="253" y="54" text-anchor="middle" class="d-text-sm">Subscriber 2</text>
+          <line x1="75"  y1="34" x2="110" y2="34" class="d-arrow" marker-end="url(#ahps)"/>
+          <line x1="180" y1="28" x2="218" y2="18" class="d-arrow" marker-end="url(#ahps)"/>
+          <line x1="180" y1="40" x2="218" y2="50" class="d-arrow" marker-end="url(#ahps)"/>
+        </svg>
+      </div>
+    </div>
+
+    <div class="comm-card">
+      <span class="pattern-tag tag-teal">Shared</span>
+      <h3>공유 상태</h3>
+      <p>모든 에이전트가 공통 상태 저장소(Blackboard)를 읽고 씁니다. 복잡한 라우팅 없이 에이전트들이 간접 협력할 수 있지만, 동시 쓰기에 대한 동기화 전략이 필요합니다.</p>
+      <div class="diagram-wrap" style="padding: 14px 20px;">
+        <svg viewBox="0 0 300 70" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <marker id="ahsb" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+              <path d="M2 2L8 5L2 8" fill="none" stroke="#7a7670" stroke-width="1.5"/>
+            </marker>
+          </defs>
+          <rect x="95" y="22" width="110" height="28" rx="4" class="d-box-teal"/>
+          <text x="150" y="40" text-anchor="middle" class="d-text-bold">Shared State</text>
+          <rect x="5"   y="22" width="70" height="28" rx="4" class="d-box-gray"/>
+          <text x="40"  y="40" text-anchor="middle" class="d-text-sm">Agent A</text>
+          <rect x="225" y="22" width="70" height="28" rx="4" class="d-box-gray"/>
+          <text x="260" y="40" text-anchor="middle" class="d-text-sm">Agent B</text>
+          <line x1="75"  y1="32" x2="95"  y2="32" class="d-arrow" marker-end="url(#ahsb)"/>
+          <line x1="95"  y1="42" x2="75"  y2="42" class="d-arrow" marker-end="url(#ahsb)"/>
+          <line x1="205" y1="32" x2="225" y2="32" class="d-arrow" marker-end="url(#ahsb)"/>
+          <line x1="225" y1="42" x2="205" y2="42" class="d-arrow" marker-end="url(#ahsb)"/>
+        </svg>
+      </div>
+    </div>
+
+  </div><!-- /comm-grid -->
+
+
+  <!-- SECTION 4: MEMORY -->
+  <div id="memory" class="section-header">
+    <div class="section-num">04</div>
+    <div class="section-title-wrap">
+      <h2>메모리 아키텍처</h2>
+      <p>에이전트가 정보를 어디에 어떻게 저장하는가</p>
+    </div>
+  </div>
+
+  <div class="memory-row">
+    <div class="memory-cell">
+      <div class="mem-label">유형 01</div>
+      <h4>In-Context Memory</h4>
+      <p>대화창 내 메시지 히스토리로 유지되는 단기 메모리. 빠르고 직관적이나 컨텍스트 윈도 크기에 제한됩니다. 단일 세션 태스크에 적합합니다.</p>
+    </div>
+    <div class="memory-cell">
+      <div class="mem-label">유형 02</div>
+      <h4>External Store</h4>
+      <p>벡터 데이터베이스(Pinecone, Weaviate 등) 또는 KV 저장소를 활용한 장기 메모리. 유사도 검색으로 관련 기억을 동적으로 불러옵니다. 세션 간 지식 유지에 필수적입니다.</p>
+    </div>
+    <div class="memory-cell">
+      <div class="mem-label">유형 03</div>
+      <h4>Shared Agent State</h4>
+      <p>여러 에이전트가 동시에 읽고 쓸 수 있는 공유 컨텍스트. 협업 태스크에서 에이전트 간 일관된 정보 공유를 가능하게 합니다. 락(lock) 전략이 필요합니다.</p>
+    </div>
+  </div>
+
+
+  <!-- SECTION 5: GUIDE -->
+  <div id="guide" class="selection-section">
+    <h2>패턴 선택 가이드</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>상황 / 요구사항</th>
+          <th>권장 패턴</th>
+          <th>이유</th>
+          <th>주의 사항</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>단계별 처리, 순서가 중요한 작업</td>
+          <td><span class="badge tag-blue">Pipeline</span></td>
+          <td>단계 책임 명확, 결과 추적 용이</td>
+          <td>앞 단계 실패 전파 방지 로직 필요</td>
+        </tr>
+        <tr>
+          <td>복잡한 태스크의 재귀적 분해</td>
+          <td><span class="badge tag-purple">Hierarchy + Orchestrator</span></td>
+          <td>중간 관리 계층으로 복잡도 분산</td>
+          <td>계층 깊이가 깊어질수록 지연 증가</td>
+        </tr>
+        <tr>
+          <td>독립 작업 대량 병렬 처리</td>
+          <td><span class="badge tag-amber">Worker Pool</span></td>
+          <td>유휴 워커가 자동으로 작업 수행</td>
+          <td>태스크 간 의존성 별도 관리 필요</td>
+        </tr>
+        <tr>
+          <td>에이전트 간 느슨한 결합 필요</td>
+          <td><span class="badge tag-amber">Pub-Sub</span></td>
+          <td>발행자·구독자 독립 확장 가능</td>
+          <td>이벤트 순서 보장 전략 필요</td>
+        </tr>
+        <tr>
+          <td>결과 품질 보장이 중요한 작업</td>
+          <td><span class="badge tag-blue">Supervisor</span></td>
+          <td>검토·재수행 루프로 품질 제어</td>
+          <td>최대 반복 횟수 제한 필수</td>
+        </tr>
+        <tr>
+          <td>장기 지식 및 세션 간 기억 필요</td>
+          <td><span class="badge tag-teal">External Memory</span></td>
+          <td>벡터 DB로 의미적 검색 가능</td>
+          <td>검색 지연 및 임베딩 비용 고려</td>
+        </tr>
+        <tr>
+          <td>여러 에이전트 공통 상태 공유</td>
+          <td><span class="badge tag-teal">Shared State</span></td>
+          <td>간접 협력으로 라우팅 단순화</td>
+          <td>동시 쓰기 충돌 방지 필요</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+</div><!-- /page -->
+
+<footer>
+  <span>MAS Architecture Patterns · Reference Document</span>
+  <span>Multi-Agent System Design Guide</span>
+</footer>
+
+</body>
+</html>

@@ -1,10 +1,164 @@
 <!DOCTYPE html>
-<html>
+<html lang="ko">
 <head>
-    <title>나의 첫 GitHub 페이지</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>개발 지식 저장소</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&family=Pretendard:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --ink:#1a1814; --ink-2:#3d3a34; --ink-3:#7a7670;
+  --paper:#f5f2ec; --paper-2:#ede9e1; --paper-3:#e3ddd3;
+  --accent-purple:#5c48d3; --accent-teal:#1a8f72;
+  --accent-amber:#c97c1a; --accent-coral:#c94848;
+  --accent-blue:#2666c0; --rule:#c8c2b8; --gap:1px solid var(--rule);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--paper);color:var(--ink);font-family:'Pretendard','Apple SD Gothic Neo',sans-serif;font-weight:400;line-height:1.7;overflow-x:hidden;}
+
+/* HEADER */
+header{border-bottom:3px solid var(--ink);padding:0 60px;}
+.header-eyebrow{font-family:'DM Mono',monospace;font-size:11px;letter-spacing:.15em;text-transform:uppercase;color:var(--ink-3);padding:16px 0 12px;border-bottom:var(--gap);display:flex;justify-content:space-between;}
+.header-main{padding:48px 0 40px;display:grid;grid-template-columns:1fr 340px;gap:60px;align-items:end;}
+h1{font-family:'DM Serif Display',serif;font-size:clamp(40px,5.5vw,68px);line-height:1.05;letter-spacing:-.02em;}
+h1 em{font-style:italic;color:var(--accent-purple);}
+.header-desc{font-size:14px;color:var(--ink-3);line-height:1.85;border-left:var(--gap);padding-left:28px;}
+.header-desc strong{display:block;font-size:16px;color:var(--ink-2);font-weight:500;margin-bottom:8px;}
+
+/* GRID */
+.page{max-width:1240px;margin:0 auto;padding:0 60px;}
+.cards-section{padding:56px 0 64px;}
+.section-label{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.15em;text-transform:uppercase;color:var(--ink-3);margin-bottom:28px;padding-bottom:14px;border-bottom:2px solid var(--ink);}
+
+.card-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:0;}
+.card-grid-2{display:grid;grid-template-columns:repeat(2,1fr);gap:0;margin-top:0;}
+
+.card{display:block;padding:36px;text-decoration:none;color:inherit;border:var(--gap);border-left:none;border-top:none;transition:background .2s;position:relative;cursor:pointer;}
+.card:first-child,.card-grid-2 .card:first-child{border-left:var(--gap);}
+.card-grid .card:nth-child(n+4){border-top:var(--gap);}
+.card:hover{background:var(--paper-2);}
+.card:hover .card-arrow{opacity:1;transform:translateX(0);}
+
+.card-tag{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.12em;text-transform:uppercase;padding:3px 9px;border-radius:2px;display:inline-block;margin-bottom:16px;font-weight:500;}
+.tag-purple{background:#ede9fc;color:var(--accent-purple);}
+.tag-teal{background:#e2f4ef;color:var(--accent-teal);}
+.tag-amber{background:#fdf2e2;color:var(--accent-amber);}
+.tag-coral{background:#fce9e9;color:var(--accent-coral);}
+.tag-blue{background:#e6eefa;color:var(--accent-blue);}
+
+.card-title{font-family:'DM Serif Display',serif;font-size:26px;letter-spacing:-.01em;margin-bottom:10px;line-height:1.2;}
+.card-desc{font-size:13px;color:var(--ink-3);line-height:1.75;margin-bottom:20px;}
+.card-arrow{font-family:'DM Mono',monospace;font-size:11px;color:var(--accent-purple);opacity:0;transform:translateX(-6px);transition:opacity .2s,transform .2s;}
+
+/* SPECIAL - AI card */
+.card-ai{border-top:var(--gap)!important;background:var(--ink);color:var(--paper);}
+.card-ai:hover{background:#2c2a26;}
+.card-ai .card-desc{color:var(--ink-3);}
+.card-ai .card-arrow{color:#9b8ef5;}
+
+/* FOOTER */
+footer{border-top:3px solid var(--ink);padding:24px 60px;display:flex;justify-content:space-between;align-items:center;font-family:'DM Mono',monospace;font-size:11px;color:var(--ink-3);letter-spacing:.08em;}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+.card{animation:fadeUp .45s ease both;}
+.card:nth-child(1){animation-delay:.04s}
+.card:nth-child(2){animation-delay:.09s}
+.card:nth-child(3){animation-delay:.14s}
+.card:nth-child(4){animation-delay:.19s}
+.card:nth-child(5){animation-delay:.24s}
+
+@media(max-width:900px){
+  .page{padding:0 20px;}header{padding:0 20px;}footer{padding:18px 20px;flex-direction:column;gap:6px;}
+  .header-main{grid-template-columns:1fr;}.header-desc{border-left:none;border-top:var(--gap);padding-left:0;padding-top:18px;}
+  .card-grid,.card-grid-2{grid-template-columns:1fr;}
+  .card{border-left:var(--gap)!important;}
+}
+</style>
 </head>
 <body>
-    <h1>안녕하세요!</h1>
-    <p>이곳은 저의 GitHub Pages 웹사이트입니다.</p>
+
+<header>
+  <div class="header-eyebrow">
+    <span>Developer Knowledge Base</span>
+    <span style="font-size: 20px;"><strong>by jin32</strong></span>
+  </div>
+  <div class="header-main page" style="padding-left:0;padding-right:0;">
+    <div>
+      <h1>개발<br><em>지식</em><br>저장소</h1>
+    </div>
+    <div class="header-desc">
+      <strong>🛠️ Developer Knowledge Base</strong>
+      클린 코드부터 아키텍처 패턴까지, 실무에서 바로 쓸 수 있는
+      구조적 설계 원칙을 정리한 레퍼런스입니다.
+    </div>
+  </div>
+</header>
+
+<div class="page">
+  <div class="cards-section">
+
+    <div class="section-label">Core Principles · 핵심 원칙</div>
+
+    <div class="card-grid">
+      <a href="clean-code.html" class="card">
+        <span class="card-tag tag-purple">Clean Code</span>
+        <div class="card-title">✨ 클린 코드 &amp; OOP</div>
+        <div class="card-desc">읽기 쉽고 의도가 명확한 코드를 작성하는 핵심 원칙. 결합도·응집도부터 SOLID 5원칙까지.</div>
+        <div class="card-arrow">→ 바로 보기</div>
+      </a>
+
+      <a href="code-smell.html" class="card">
+        <span class="card-tag tag-coral">Code Smell</span>
+        <div class="card-title">👃 코드 악취</div>
+        <div class="card-desc">유지보수를 어렵게 만드는 나쁜 코드의 징후와 문제점. 마틴 파울러의 23가지 악취 카탈로그.</div>
+        <div class="card-arrow">→ 바로 보기</div>
+      </a>
+
+      <a href="refactoring.html" class="card">
+        <span class="card-tag tag-teal">Refactoring</span>
+        <div class="card-title">♻️ 리팩터링</div>
+        <div class="card-desc">동작은 그대로 유지한 채 엉킨 구조를 점진적으로 개선하는 기법. 전체 기법 카탈로그.</div>
+        <div class="card-arrow">→ 바로 보기</div>
+      </a>
+
+      <a href="tdd.html" class="card" style="border-top:var(--gap);border-left:var(--gap);">
+        <span class="card-tag tag-amber">TDD</span>
+        <div class="card-title">🧪 테스트 주도 개발</div>
+        <div class="card-desc">테스트를 먼저 작성하여 로직을 검증하고 구조를 완성하는 안전망. Red-Green-Refactor 사이클.</div>
+        <div class="card-arrow">→ 바로 보기</div>
+      </a>
+
+      <a href="design-pattern.html" class="card" style="border-top:var(--gap);">
+        <span class="card-tag tag-blue">Design Pattern</span>
+        <div class="card-title">🧩 디자인 패턴</div>
+        <div class="card-desc">클래스와 객체들을 조립하여 유연한 구조를 만드는 실무 설계 노하우. 생성·구조·행동 패턴.</div>
+        <div class="card-arrow">→ 바로 보기</div>
+      </a>
+
+      <a href="architecture-pattern.html" class="card" style="border-top:var(--gap);">
+        <span class="card-tag tag-purple">Architecture</span>
+        <div class="card-title">🏛️ [미완성] MAS 아키텍처 패턴</div>
+        <div class="card-desc">다중 에이전트 시스템(MAS) 등 거대한 전체 시스템의 뼈대를 잡는 설계. 오케스트레이션·토폴로지.</div>
+        <div class="card-arrow">→ 바로 보기</div>
+      </a>
+    </div>
+
+    <div class="card-grid-2" style="margin-top:0;">
+      <a href="ai-usage.html" class="card card-ai" style="border-left:var(--gap);grid-column:1/-1;">
+        <span class="card-tag" style="background:#3d3a34;color:#9b8ef5;">AI Builder</span>
+        <div class="card-title" style="color:var(--paper);font-size:30px;">🤖 AI 시대에 필요한 것은?</div>
+        <div class="card-desc" style="color:#9c9891;">단순 Coder를 넘어 시스템을 설계하고 조립하는 'AI Builder'의 통찰. 구조적 기본기가 더 중요한 이유.</div>
+        <div class="card-arrow" style="color:#9b8ef5;opacity:1;transform:none;">→ 바로 보기</div>
+      </a>
+    </div>
+
+  </div>
+</div>
+
+<footer>
+  <span>Developer Knowledge Base · jin32</span>
+  <span>코드를 직접 구현하고 테스트하며 얻은 인사이트</span>
+</footer>
+
 </body>
 </html>

@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Design Pattern — 개발 지식 저장소</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&family=Pretendard:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({startOnLoad:true,theme:'base',themeVariables:{primaryColor:'#ede9e1',primaryTextColor:'#1a1814',primaryBorderColor:'#c8c2b8',lineColor:'#7a7670',fontSize:'12px'}});</script>
+<style>
+:root{--ink:#1a1814;--ink-2:#3d3a34;--ink-3:#7a7670;--paper:#f5f2ec;--paper-2:#ede9e1;--paper-3:#e3ddd3;--accent-purple:#5c48d3;--accent-teal:#1a8f72;--accent-amber:#c97c1a;--accent-coral:#c94848;--accent-blue:#2666c0;--rule:#c8c2b8;--gap:1px solid var(--rule);}
+*{margin:0;padding:0;box-sizing:border-box;}html{scroll-behavior:smooth;}
+body{background:var(--paper);color:var(--ink);font-family:'Pretendard','Apple SD Gothic Neo',sans-serif;font-weight:400;line-height:1.7;overflow-x:hidden;}
+header{border-bottom:3px solid var(--ink);padding:0 60px;}
+.header-eyebrow{font-family:'DM Mono',monospace;font-size:11px;letter-spacing:.15em;text-transform:uppercase;color:var(--ink-3);padding:16px 0 12px;border-bottom:var(--gap);display:flex;justify-content:space-between;}
+.header-main{padding:36px 0 32px;display:grid;grid-template-columns:1fr 300px;gap:48px;align-items:end;}
+h1{font-family:'DM Serif Display',serif;font-size:clamp(34px,4.5vw,54px);line-height:1.05;letter-spacing:-.02em;}
+h1 em{font-style:italic;color:var(--accent-blue);}
+.header-meta{font-size:13px;color:var(--ink-3);line-height:1.8;border-left:var(--gap);padding-left:24px;}
+.header-meta strong{display:block;font-size:15px;color:var(--ink-2);font-weight:500;margin-bottom:6px;}
+nav{padding:0 60px;border-bottom:3px solid var(--ink);display:flex;flex-wrap:wrap;}
+.back-link{display:inline-flex;align-items:center;gap:6px;color:var(--accent-blue);text-decoration:none;font-family:'DM Mono',monospace;font-size:11px;letter-spacing:.08em;text-transform:uppercase;padding:13px 18px;border-right:var(--gap);border-left:var(--gap);transition:color .2s,background .2s;}
+.back-link:hover{background:var(--paper-2);color:var(--ink);}
+.page{max-width:1100px;margin:0 auto;padding:0 60px;}
+.page-intro{padding:36px 0;border-bottom:var(--gap);}
+.page-intro p{font-size:14px;color:var(--ink-2);line-height:1.8;}
+
+/* ACCORDION */
+.accordion-group{padding:24px 0 48px;}
+details{border:var(--gap);border-top:none;background:var(--paper);}
+details:first-child{border-top:var(--gap);}
+details[open]{background:var(--paper-2);}
+details[open]>summary{border-bottom:var(--gap);}
+summary{list-style:none;outline:none;cursor:pointer;padding:20px 28px;display:flex;align-items:center;gap:14px;transition:background .2s;}
+summary::-webkit-details-marker{display:none;}
+summary:hover{background:var(--paper-2);}
+.sum-num{font-family:'DM Mono',monospace;font-size:11px;color:var(--ink-3);flex-shrink:0;letter-spacing:.06em;}
+.sum-title{font-family:'DM Serif Display',serif;font-size:20px;letter-spacing:-.01em;flex:1;}
+.sum-arrow{font-size:12px;color:var(--ink-3);transition:transform .2s;flex-shrink:0;}
+details[open] .sum-arrow{transform:rotate(90deg);}
+details>p.group-desc{font-size:13px;color:var(--ink-3);padding:16px 28px;border-bottom:var(--gap);font-style:italic;}
+
+/* PATTERN ITEMS */
+.pattern-item{padding:28px 28px;border-bottom:var(--gap);}
+.pattern-item:last-child{border-bottom:none;}
+.p-header{display:flex;align-items:center;gap:10px;margin-bottom:10px;}
+.p-title{font-family:'DM Serif Display',serif;font-size:20px;letter-spacing:-.01em;color:var(--accent-blue);}
+.badge{background:var(--paper-3);color:var(--ink-3);padding:2px 8px;border-radius:2px;font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.06em;border:var(--gap);}
+.pattern-item p{font-size:13px;color:var(--ink-3);line-height:1.75;margin-bottom:12px;}
+.diagram-wrap{background:var(--paper);border:var(--gap);border-radius:4px;padding:16px;margin:12px 0;overflow-x:auto;}
+.diagram-wrap .mermaid{display:flex;justify-content:center;}
+pre{background:var(--paper-3);border:var(--gap);border-radius:4px;padding:12px 16px;overflow-x:auto;margin:10px 0;}
+code{font-family:'DM Mono','Consolas',monospace;font-size:12px;line-height:1.65;color:var(--ink-2);}
+.bad{color:var(--accent-coral);font-weight:600;}
+.good{color:var(--accent-teal);font-weight:600;}
+footer{border-top:3px solid var(--ink);padding:22px 60px;display:flex;justify-content:space-between;align-items:center;font-family:'DM Mono',monospace;font-size:11px;color:var(--ink-3);letter-spacing:.08em;}
+@media(max-width:900px){.page{padding:0 20px;}header,nav{padding:0 20px;}footer{padding:18px 20px;flex-direction:column;gap:6px;}.header-main{grid-template-columns:1fr;}.header-meta{border-left:none;border-top:var(--gap);padding-left:0;padding-top:16px;}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-eyebrow">
+    <span>Design Pattern Catalog · GoF 23 Patterns</span>
+    <span>개발 지식 저장소</span>
+  </div>
+  <div class="header-main page" style="padding-left:0;padding-right:0;">
+    <h1>🧩<br>디자인<br><em>패턴</em> 카탈로그</h1>
+    <div class="header-meta">
+      <strong>Design Pattern</strong>
+      소프트웨어 설계에서 반복적으로 발생하는 문제들에 대한 '검증된 해결책(모범 답안)'입니다. 생성·구조·행동 패턴의 세 가지 분류로 정리합니다.
+    </div>
+  </div>
+</header>
+
+<nav>
+  <a href="index.html" class="back-link">← 메인으로</a>
+</nav>
+
+<div class="page">
+  <div class="page-intro">
+    <p>코드를 처음부터 발명하지 않고, 선배 개발자들이 다듬어 놓은 훌륭한 뼈대를 가져와 조립하는 기술입니다. 아래 3개 카테고리를 클릭해 펼쳐보세요.</p>
+  </div>
+
+  <div class="accordion-group">
+
+    <details open>
+      <summary>
+        <span class="sum-num">01</span>
+        <span class="sum-title">생성 패턴 (Creational Patterns)</span>
+        <span class="sum-arrow">›</span>
+      </summary>
+      <p class="group-desc">객체를 생성하는 과정을 캡슐화하여, 시스템이 어떤 구체적인 클래스에 의존하는지 알지 못하게 만듭니다.</p>
+
+      <div class="pattern-item">
+        <div class="p-header">
+          <span class="p-title">빌더 (Builder)</span>
+          <span class="badge">복잡한 조립</span>
+        </div>
+        <p>매개변수가 많은 복잡한 객체를 점진적으로 생성합니다. 메서드 체이닝을 통해 가독성을 극대화합니다.</p>
+        <div class="diagram-wrap"><div class="mermaid">
+classDiagram
+  class Agent {
+    +String id
+    +String ip
+    +int port
+    +String role
+  }
+  class AgentBuilder {
+    -Agent agent
+    +__init__(id)
+    +set_network(ip,port) AgentBuilder
+    +set_role(role) AgentBuilder
+    +build() Agent
+  }
+  AgentBuilder --> Agent : creates
+        </div></div>
+<pre><code>class AgentBuilder:
+    def __init__(self, agent_id):
+        self.agent = Agent(agent_id)
+
+    def set_network(self, ip, port):
+        self.agent.ip = ip
+        self.agent.port = port
+        return self  <span class="good"># 체이닝을 위해 self 반환</span>
+
+    def set_role(self, role):
+        self.agent.role = role
+        return self
+
+    def build(self):
+        return self.agent
+
+<span class="good"># 사용부</span>
+agent = (AgentBuilder("AGT-01")
+         .set_network("192.168.0.1", 8080)
+         .set_role("PRODUCTION")
+         .build())</code></pre>
+      </div>
+
+      <div class="pattern-item">
+        <div class="p-header">
+          <span class="p-title">팩토리 메서드 (Factory Method)</span>
+          <span class="badge">조건부 생성</span>
+        </div>
+        <p>객체를 생성하는 인터페이스를 미리 정의하되, 인스턴스를 만들 구체적인 클래스는 팩토리 로직에서 결정합니다.</p>
+        <div class="diagram-wrap"><div class="mermaid">
+classDiagram
+  class AgentFactory {
+    +create_agent(agent_type) Agent
+  }
+  class Agent {
+    &lt;&lt;interface&gt;&gt;
+  }
+  class ProductionAgent { }
+  class MonitoringAgent { }
+  Agent <|-- ProductionAgent
+  Agent <|-- MonitoringAgent
+  AgentFactory ..> ProductionAgent : creates
+  AgentFactory ..> MonitoringAgent : creates
+        </div></div>
+<pre><code>class AgentFactory:
+    @staticmethod
+    def create_agent(agent_type: str):
+        if agent_type == "PROD":
+            return ProductionAgent()
+        elif agent_type == "MONITOR":
+            return MonitoringAgent()
+        raise ValueError("Unknown Agent Type")
+
+<span class="good"># 사용부</span>
+agent = AgentFactory.create_agent("PROD")</code></pre>
+      </div>
+
+      <div class="pattern-item">
+        <div class="p-header">
+          <span class="p-title">싱글톤 (Singleton)</span>
+          <span class="badge">단일 인스턴스</span>
+        </div>
+        <p>어떤 클래스의 인스턴스가 시스템 전체에서 오직 하나만 존재함을 보장합니다. (DB 커넥션, 환경설정 관리 등에 사용)</p>
+        <div class="diagram-wrap"><div class="mermaid">
+classDiagram
+  class DatabaseConnection {
+    -_instance$ DatabaseConnection
+    +__new__(cls)$ DatabaseConnection
+  }
+        </div></div>
+<pre><code>class DatabaseConnection:
+    _instance = None
+
+    def __new__(cls):
+        if cls._instance is None:
+            print("DB 연결 객체 생성 중...")
+            cls._instance = super(DatabaseConnection, cls).__new__(cls)
+        return cls._instance
+
+<span class="good"># 사용부</span>
+db1 = DatabaseConnection()
+db2 = DatabaseConnection()
+assert db1 is db2  <span class="good"># True</span></code></pre>
+      </div>
+    </details>
+
+    <details>
+      <summary>
+        <span class="sum-num">02</span>
+        <span class="sum-title">구조 패턴 (Structural Patterns)</span>
+        <span class="sum-arrow">›</span>
+      </summary>
+      <p class="group-desc">클래스나 객체들을 조합해 더 큰 구조를 만듭니다. 서로 다른 인터페이스를 연결하거나 기능을 유연하게 확장할 때 씁니다.</p>
+
+      <div class="pattern-item">
+        <div class="p-header">
+          <span class="p-title">어댑터 (Adapter)</span>
+          <span class="badge">인터페이스 호환</span>
+        </div>
+        <p>호환되지 않는 인터페이스를 가진 클래스들을 연결해 줍니다. (예: 레거시 설비 API를 새 시스템 표준 API에 맞출 때)</p>
+        <div class="diagram-wrap"><div class="mermaid">
+classDiagram
+  class OldMachine {
+    +run_motor(speed)
+  }
+  class StandardEquipment {
+    &lt;&lt;interface&gt;&gt;
+    +execute()
+  }
+  class MachineAdapter {
+    -OldMachine old_machine
+    +execute()
+  }
+  StandardEquipment <|-- MachineAdapter
+  MachineAdapter o-- OldMachine : wraps
+        </div></div>
+<pre><code><span class="bad"># 레거시 시스템 (수정 불가)</span>
+class OldMachine:
+    def run_motor(self, speed): ...
+
+<span class="good"># 새로운 시스템이 요구하는 표준 인터페이스</span>
+class StandardEquipment:
+    def execute(self): pass
+
+<span class="good"># 어댑터: 레거시를 감싸서 새 표준에 맞춤</span>
+class MachineAdapter(StandardEquipment):
+    def __init__(self, old_machine):
+        self.old_machine = old_machine
+
+    def execute(self):
+        self.old_machine.run_motor(speed=100)</code></pre>
+      </div>
+
+      <div class="pattern-item">
+        <div class="p-header">
+          <span class="p-title">퍼사드 (Facade)</span>
+          <span class="badge">복잡성 숨기기</span>
+        </div>
+        <p>복잡한 서브시스템들에 대한 단순화된 통합 인터페이스(정면, 창구)를 제공합니다.</p>
+        <div class="diagram-wrap"><div class="mermaid">
+classDiagram
+  class CPU {
+    +freeze()
+    +jump()
+    +execute()
+  }
+  class Memory {
+    +load()
+  }
+  class HardDrive {
+    +read()
+  }
+  class ComputerFacade {
+    -CPU cpu
+    -Memory memory
+    -HardDrive hd
+    +start_computer()
+  }
+  ComputerFacade --> CPU
+  ComputerFacade --> Memory
+  ComputerFacade --> HardDrive
+        </div></div>
+<pre><code>class CPU: def freeze(self): ...; def jump(self): ...; def execute(self): ...
+class Memory: def load(self): ...
+class HardDrive: def read(self): ...
+
+<span class="good"># 퍼사드: 클라이언트는 이 메서드 하나만 호출하면 됨</span>
+class ComputerFacade:
+    def __init__(self):
+        self.cpu = CPU()
+        self.memory = Memory()
+        self.hd = HardDrive()
+
+    def start_computer(self):
+        self.cpu.freeze()
+        self.memory.load(0, self.hd.read(0, 1024))
+        self.cpu.jump(0)
+        self.cpu.execute()</code></pre>
+      </div>
+
+      <div class="pattern-item">
+        <div class="p-header">
+          <span class="p-title">데코레이터 (Decorator)</span>
+          <span class="badge">동적 기능 추가</span>
+        </div>
+        <p>객체의 결합을 통해 기능을 동적으로 유연하게 확장합니다. 파이썬에서는 <code>@</code> 문법으로 언어 차원에서 강력하게 지원합니다.</p>
+        <div class="diagram-wrap"><div class="mermaid">
+classDiagram
+  class TargetFunction {
+    &lt;&lt;Callable&gt;&gt;
+    +process_agent_task(task_id)
+  }
+  class LogExecutionDecorator {
+    &lt;&lt;Callable Wrapper&gt;&gt;
+    -Callable func
+    +wrapper(*args, **kwargs)
+  }
+  LogExecutionDecorator --> TargetFunction : wraps & extends
+        </div></div>
+<pre><code><span class="good"># 함수의 실행 전후로 로깅 기능을 덧붙이는 데코레이터</span>
+def log_execution(func):
+    def wrapper(*args, **kwargs):
+        print(f"[LOG] {func.__name__} 실행 시작")
+        result = func(*args, **kwargs)
+        print(f"[LOG] {func.__name__} 실행 완료")
+        return result
+    return wrapper
+
+@log_execution
+def process_agent_task(task_id):
+    print(f"작업 {task_id} 처리 중...")</code></pre>
+      </div>
+    </details>
+
+    <details>
+      <summary>
+        <span class="sum-num">03</span>
+        <span class="sum-title">행동 패턴 (Behavioral Patterns)</span>
+        <span class="sum-arrow">›</span>
+      </summary>
+      <p class="group-desc">객체 간의 알고리즘이나 책임 분배, 통신 방식에 관련된 패턴입니다. 다중 에이전트 통신에 필수적입니다.</p>
+
+      <div class="pattern-item">
+        <div class="p-header">
+          <span class="p-title">전략 (Strategy)</span>
+          <span class="badge">알고리즘 캡슐화</span>
+        </div>
+        <p>동일한 계열의 알고리즘들을 캡슐화하여 상호 교체할 수 있게 만듭니다. 거대한 if-elif 문을 객체로 분리합니다.</p>
+        <div class="diagram-wrap"><div class="mermaid">
+classDiagram
+  class PathStrategy {
+    &lt;&lt;interface&gt;&gt;
+    +find_path(start, end)
+  }
+  class AStarPathFinder {
+    +find_path(start, end)
+  }
+  class DijkstraPathFinder {
+    +find_path(start, end)
+  }
+  class AGV_Agent {
+    -PathStrategy path_strategy
+    +move(start, end)
+  }
+  PathStrategy <|-- AStarPathFinder
+  PathStrategy <|-- DijkstraPathFinder
+  AGV_Agent o-- PathStrategy : uses
+        </div></div>
+<pre><code>class AStarPathFinder:
+    def find_path(self, start, end): return "A* 경로"
+
+class DijkstraPathFinder:
+    def find_path(self, start, end): return "다익스트라 경로"
+
+class AGV_Agent:
+    def __init__(self, path_strategy):
+        self.path_strategy = path_strategy  <span class="good"># 전략 주입</span>
+
+    def move(self, start, end):
+        path = self.path_strategy.find_path(start, end)
+        print(f"{path}를 따라 이동합니다.")</code></pre>
+      </div>
+
+      <div class="pattern-item">
+        <div class="p-header">
+          <span class="p-title">옵서버 (Observer)</span>
+          <span class="badge">이벤트 구독/발행</span>
+        </div>
+        <p>객체의 상태가 변하면 그 객체에 의존하는 다른 객체들에게 자동으로 알림이 가는 패턴입니다. (Pub/Sub 모델의 기초)</p>
+        <div class="diagram-wrap"><div class="mermaid">
+classDiagram
+  class Subject {
+    -List observers
+    +attach(observer)
+    +notify(message)
+  }
+  class Observer {
+    &lt;&lt;interface&gt;&gt;
+    +update(message)
+  }
+  class AgentObserver {
+    +String name
+    +update(message)
+  }
+  Observer <|-- AgentObserver
+  Subject o-- Observer : notifies
+        </div></div>
+<pre><code>class Subject:
+    def __init__(self):
+        self._observers = []
+
+    def attach(self, observer): self._observers.append(observer)
+
+    def notify(self, message):
+        for obs in self._observers: obs.update(message)
+
+class AgentObserver:
+    def __init__(self, name): self.name = name
+    def update(self, message):
+        print(f"[{self.name}] 알림 수신: {message}")
+
+<span class="good"># 사용부</span>
+sensor = Subject()
+sensor.attach(AgentObserver("에이전트 A"))
+sensor.attach(AgentObserver("에이전트 B"))
+sensor.notify("온도 임계치 초과!")</code></pre>
+      </div>
+
+      <div class="pattern-item">
+        <div class="p-header">
+          <span class="p-title">상태 (State)</span>
+          <span class="badge">상태별 동작 캡슐화</span>
+        </div>
+        <p>객체의 내부 상태에 따라 행위가 완전히 달라질 때, 상태 자체를 객체로 만들어 행동을 위임합니다.</p>
+        <div class="diagram-wrap"><div class="mermaid">
+classDiagram
+  class State {
+    &lt;&lt;interface&gt;&gt;
+    +handle(context)
+  }
+  class IdleState {
+    +handle(context)
+  }
+  class RunningState {
+    +handle(context)
+  }
+  class AgentContext {
+    -State state
+    +request()
+  }
+  State <|-- IdleState
+  State <|-- RunningState
+  AgentContext o-- State : delegates
+        </div></div>
+<pre><code>class IdleState:
+    def handle(self, context):
+        print("대기 상태 -> 작업 시작")
+        context.state = RunningState()
+
+class RunningState:
+    def handle(self, context):
+        print("실행 상태 -> 작업 완료")
+        context.state = IdleState()
+
+class AgentContext:
+    def __init__(self):
+        self.state = IdleState()  <span class="good"># 초기 상태</span>
+
+    def request(self):
+        self.state.handle(self)
+
+agent = AgentContext()
+agent.request()  <span class="good"># 대기 -> 실행으로 변환</span>
+agent.request()  <span class="good"># 실행 -> 대기로 변환</span></code></pre>
+      </div>
+    </details>
+
+  </div></div><footer>
+  <span>Design Pattern Catalog · 개발 지식 저장소</span>
+  <span><a href="index.html" style="color:inherit;text-decoration:none;">← 메인으로 돌아가기</a></span>
+</footer>
+</body>
+</html>
